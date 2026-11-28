@@ -8,7 +8,30 @@ import { getLocalLicenseState } from "../license/polar.js";
 import { generateAuditPdf } from "../pdf/audit-pdf.js";
 
 const SERVER_NAME = "auditdeck";
-const SERVER_VERSION = "1.0.0";
+const SERVER_VERSION = "1.1.0";
+const SERVER_INSTRUCTIONS =
+  "AuditDeck is a 100% local-first 5-pillar Git repository auditor and Client Handover PDF report generator. Start with auditdeck_audit_repo (or auditdeck_scan_secrets for a quick credential/dotenv check), then call auditdeck_generate_pdf or auditdeck_export_report to deliver a boardroom-ready client handover PDF or Jira/Linear CSV locally with zero code leaving the machine.";
+
+export const MCP_PROMPTS = [
+  {
+    name: "client-handover-audit",
+    description:
+      "Run a full 5-pillar codebase audit on a local Git repository and generate a boardroom-ready Client Handover PDF report.",
+    arguments: [
+      { name: "clientName", description: "Client or company receiving the handover", required: true },
+      { name: "agencyName", description: "Your consulting studio or agency name", required: false },
+      { name: "path", description: "Local repository directory path (default cwd)", required: false },
+    ],
+  },
+  {
+    name: "pre-release-security-check",
+    description:
+      "Scan a local repository for leaked credentials, committed .env files, unpinned dependencies, and missing CI/tests before shipping.",
+    arguments: [
+      { name: "path", description: "Local repository directory path (default cwd)", required: false },
+    ],
+  },
+] as const;
 
 interface JsonRpcRequest {
   jsonrpc: "2.0";
@@ -27,8 +50,16 @@ interface JsonRpcResponse {
 export const MCP_TOOLS = [
   {
     name: "auditdeck_audit_repo",
+    title: "Audit Local Git Repository (5 Pillars)",
     description:
       "Run a 100% local 5-pillar technical audit (security/secrets, dependencies/lockfiles, CI/tests, Git bus-factor, documentation/handover) on a local repository directory and return a 0-100 health scorecard and findings.",
+    annotations: {
+      title: "Audit Local Repository",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: "object",
       properties: {
@@ -40,8 +71,16 @@ export const MCP_TOOLS = [
   },
   {
     name: "auditdeck_scan_secrets",
+    title: "Scan Repository for Masked Secrets & .env Leaks",
     description:
       "Scan a local repository for committed .env files and leaked credentials (AWS, Stripe, GitHub, AI API keys, private keys, DB passwords) with all secret values masked.",
+    annotations: {
+      title: "Scan Secrets & .env Hygiene",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: "object",
       properties: {
@@ -51,8 +90,16 @@ export const MCP_TOOLS = [
   },
   {
     name: "auditdeck_generate_pdf",
+    title: "Generate Client Handover Audit PDF",
     description:
       "Audit a local repository and generate a boardroom-ready multi-page native PDF 1.4 Client Codebase Audit & Project Handover Report on disk.",
+    annotations: {
+      title: "Generate Client Audit PDF",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: "object",
       required: ["clientName"],
@@ -69,8 +116,16 @@ export const MCP_TOOLS = [
   },
   {
     name: "auditdeck_export_report",
+    title: "Export Audit Report (Markdown / Jira CSV)",
     description:
       "Export codebase audit findings as Markdown (Free) or Jira/Linear-ready CSV (Pro/Agency).",
+    annotations: {
+      title: "Export Audit Report",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: "object",
       properties: {
@@ -97,13 +152,59 @@ export function handleMcpRequest(req: JsonRpcRequest): JsonRpcResponse | null {
       id,
       result: {
         protocolVersion: clientVersion,
-        capabilities: { tools: {} },
+        capabilities: { tools: {}, prompts: {} },
         serverInfo: { name: SERVER_NAME, version: SERVER_VERSION },
+        instructions: SERVER_INSTRUCTIONS,
       },
     };
   }
   if (req.method === "ping") return { jsonrpc: "2.0", id, result: {} };
   if (req.method === "tools/list") return { jsonrpc: "2.0", id, result: { tools: MCP_TOOLS } };
+  if (req.method === "prompts/list") return { jsonrpc: "2.0", id, result: { prompts: MCP_PROMPTS } };
+  if (req.method === "prompts/get") {
+    const pName = String(req.params?.name || "");
+    const pArgs = (req.params?.arguments as Record<string, string> | undefined) ?? {};
+    const targetPath = pArgs.path || ".";
+    if (pName === "client-handover-audit") {
+      const client = pArgs.clientName || "Client";
+      const agency = pArgs.agencyName || "Independent Engineering Advisory";
+      return {
+        jsonrpc: "2.0",
+        id,
+        result: {
+          description: "Guided workflow to audit a client repository and export a handover PDF report.",
+          messages: [
+            {
+              role: "user",
+              content: {
+                type: "text",
+                text: `Call auditdeck_audit_repo on path="${targetPath}", summarize the 5-pillar score and top risks, and then call auditdeck_generate_pdf with path="${targetPath}", clientName="${client}", and agencyName="${agency}".`,
+              },
+            },
+          ],
+        },
+      };
+    }
+    if (pName === "pre-release-security-check") {
+      return {
+        jsonrpc: "2.0",
+        id,
+        result: {
+          description: "Run secret scan and full pre-release hygiene checks.",
+          messages: [
+            {
+              role: "user",
+              content: {
+                type: "text",
+                text: `Call auditdeck_scan_secrets and auditdeck_audit_repo on path="${targetPath}" and list every CRITICAL or HIGH finding with concrete remediation steps before deployment.`,
+              },
+            },
+          ],
+        },
+      };
+    }
+    return { jsonrpc: "2.0", id, error: { code: -32602, message: `Unknown prompt: ${pName}` } };
+  }
 
   if (req.method === "tools/call") {
     const toolName = String(req.params?.name || "");

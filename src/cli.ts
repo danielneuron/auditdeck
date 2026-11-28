@@ -46,7 +46,7 @@ function strFlag(flags: Record<string, string | boolean>, k: string): string | u
 
 function printHelp(): void {
   const { proCheckoutUrl, agencyCheckoutUrl } = getPolarConfig();
-  console.log(`AuditDeck v1.0.0 — Local-First Client Codebase Audit & Handover PDF Studio
+  console.log(`AuditDeck v1.1.0 — Local-First Client Codebase Audit & Handover PDF Studio
 
 Usage:
   auditdeck scan [dir] [--json] [--markdown] [--out file] [--demo]
@@ -66,7 +66,7 @@ Agency Team ($69 one-time, 25 machines + multi-repo M&A dossiers): ${agencyCheck
 async function main(): Promise<void> {
   const { command, positionals, flags } = parseArgv(process.argv.slice(2));
   if (flags.version) {
-    console.log("auditdeck 1.0.0");
+    console.log("auditdeck 1.1.0");
     return;
   }
   if (flags.help || command === "help") {
