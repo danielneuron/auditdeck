@@ -23,7 +23,7 @@
     "name": "AuditDeck",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "macOS, Linux, Windows",
-    "softwareVersion": "1.0.0",
+    "softwareVersion": "1.1.0",
     "url": "https://danielneuron.github.io/auditdeck/",
     "downloadUrl": "https://github.com/danielneuron/auditdeck",
     "license": "https://opensource.org/licenses/MIT",
@@ -127,12 +127,48 @@
       background: var(--surface); color: var(--text); cursor: pointer;
     }
     .btn.primary { background: var(--brand); color: var(--brand-text); border-color: var(--brand); }
-    .btn.compact { padding: 4px 10px; font-size: 0.8rem; }
-    .code-bar {
-      display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 10px;
-      background: var(--surface); border: 1px solid var(--border); font-family: ui-monospace, SFMono-Regular, monospace;
-      font-size: 0.9rem;
+    .btn.compact { min-inline-size: 44px; min-block-size: 28px; padding: 4px 12px; font-size: 0.8rem; }
+    .quickstart { max-width: 720px; margin: 0 auto; text-align: left; }
+    .qs-tabs {
+      display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 4px;
+      border-bottom: 1px solid var(--border); margin-bottom: 10px;
+      scroll-snap-type: inline proximity;
     }
+    .qs-tab {
+      position: relative; flex: none; scroll-snap-align: start;
+      background: transparent; border: 0; color: var(--muted);
+      padding: 8px 14px; font: inherit; font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .qs-tab:hover { color: var(--text); }
+    .qs-tab[aria-selected="true"] { color: var(--brand); }
+    .qs-tab[aria-selected="true"]::after {
+      content: ""; position: absolute; inset: auto 0 0;
+      border-block-end: 3px solid var(--brand);
+    }
+    .qs-panels { display: grid; }
+    .qs-panels > [role="tabpanel"] { grid-area: 1 / 1; }
+    .code-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.86rem;
+      overflow-x: auto;
+    }
+    .code-bar code { white-space: nowrap; overflow-x: auto; }
+    .copy-wrap { position: relative; display: inline-flex; align-items: center; gap: 6px; flex: none; }
+    .copy-tip {
+      font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.76rem; font-weight: 700;
+      color: var(--ok); opacity: 0; transition: opacity 0.15s ease; white-space: nowrap;
+    }
+    .copy-button[data-copied] + .copy-tip { opacity: 1; }
+    .copy-button[data-failed] + .copy-tip { opacity: 1; color: #dc2626; }
+    .trust-strip {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+      margin: 14px 0 0; font-size: 0.82rem; color: var(--muted);
+    }
+    .trust-strip a { color: var(--brand); text-decoration: none; font-weight: 600; }
+    .trust-strip a:hover { text-decoration: underline; }
     .hero-media { margin: 28px 0 0; }
     .hero-media img {
       width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--border); display: block;
@@ -203,17 +239,56 @@
 
     <main>
       <div class="hero">
-        <span class="pill">v1.0 • CLI + MCP Server • 100% Local-First • Zero Dependencies • MIT</span>
+        <span class="pill">v1.1 • CLI + Official MCP Server • 100% Local-First • Zero Dependencies • MIT</span>
         <h1>Deliver boardroom-ready client codebase audit PDFs in 5 seconds.</h1>
         <p>AuditDeck scans any local Git repository for leaked secrets, lockfile hygiene, CI/CD, tests, Git bus-factor, and handover docs—then outputs a white-label multi-page PDF report with zero client code ever leaving your laptop.</p>
         <div class="cta-row">
           <a class="btn primary" href="https://buy.polar.sh/polar_cl_ZRLokSvuP7MotMoiBE87tZgbO22LNIywhvhKW0RVv95" target="_blank" rel="noopener">Unlock AuditDeck Pro — $29 one-time</a>
-          <a class="btn" href="./sample-audit-pro.pdf" target="_blank" rel="noopener">View Real Sample 3-Page Pro PDF</a>
-          <a class="btn" href="https://github.com/danielneuron/auditdeck" target="_blank" rel="noopener">GitHub (MIT)</a>
+          <a class="btn" href="https://buy.polar.sh/polar_cl_UVB0LzPKWpKwgE16tHFYvTlwOpsRzQN6IyYGT4Y87zn" target="_blank" rel="noopener">Pro Bundle (+PromptBill) — $39</a>
+          <a class="btn" href="./sample-audit-pro.pdf" target="_blank" rel="noopener">View 3-Page Sample Pro PDF</a>
         </div>
-        <div class="code-bar">
-          <code id="installCmd">npx github:danielneuron/auditdeck scan --demo</code>
-          <button type="button" class="btn compact" id="copyBtn">Copy</button>
+        <div class="quickstart">
+          <div class="qs-tabs" role="tablist" focusgroup="tablist nomemory" aria-label="Quickstart install modes">
+            <button type="button" class="qs-tab" role="tab" id="tab-cli" aria-selected="true" tabindex="0" focusgroupstart>CLI Demo</button>
+            <button type="button" class="qs-tab" role="tab" id="tab-mcp" aria-selected="false" tabindex="-1">Claude Code MCP</button>
+            <button type="button" class="qs-tab" role="tab" id="tab-docker" aria-selected="false" tabindex="-1">Docker MCP (GHCR)</button>
+          </div>
+          <div class="qs-panels">
+            <div role="tabpanel" aria-labelledby="tab-cli">
+              <div class="code-bar">
+                <code id="cmd-cli">npx github:danielneuron/auditdeck scan --demo</code>
+                <span class="copy-wrap">
+                  <button type="button" class="btn compact copy-button" command="--copy" commandfor="cmd-cli">Copy</button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+            </div>
+            <div role="tabpanel" aria-labelledby="tab-mcp" hidden="until-found">
+              <div class="code-bar">
+                <code id="cmd-mcp">claude mcp add auditdeck -- npx -y github:danielneuron/auditdeck mcp</code>
+                <span class="copy-wrap">
+                  <button type="button" class="btn compact copy-button" command="--copy" commandfor="cmd-mcp">Copy</button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+            </div>
+            <div role="tabpanel" aria-labelledby="tab-docker" hidden="until-found">
+              <div class="code-bar">
+                <code id="cmd-docker">docker run -i --rm ghcr.io/danielneuron/auditdeck:1.1.0</code>
+                <span class="copy-wrap">
+                  <button type="button" class="btn compact copy-button" command="--copy" commandfor="cmd-docker">Copy</button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="trust-strip">
+          <span>Listed on <a href="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.danielneuron%2Fauditdeck/versions" target="_blank" rel="noopener">Official MCP Registry (v1.1.0)</a></span>
+          <span>•</span>
+          <span><a href="https://glama.ai/mcp/servers/danielneuron/auditdeck" target="_blank" rel="noopener">Glama Server Coherence A • 83% Discovery</a></span>
+          <span>•</span>
+          <span><a href="https://github.com/danielneuron/auditdeck" target="_blank" rel="noopener">GitHub (MIT)</a></span>
         </div>
         <div class="hero-media">
           <img src="./social-card.png" alt="AuditDeck CLI audit scorecard and white-label Client Handover PDF report preview" width="1280" height="720" fetchpriority="high">
@@ -226,7 +301,7 @@
         <div class="sim-grid">
           <div class="card">
             <div class="check-row"><input type="checkbox" id="kSecrets" checked><label for="kSecrets">Zero hardcoded API keys / private keys</label></div>
-            <div class="check-row"><input type="checkbox" id="kEnv"><label for="kEnv">Live `.env` excluded from handover tree</label></div>
+            <div class="check-row"><input type="checkbox" id="kEnv"><label for="kEnv">Live <code>.env</code> excluded from handover tree</label></div>
             <div class="check-row"><input type="checkbox" id="kLock" checked><label for="kLock">Committed lockfile &amp; pinned versions</label></div>
             <div class="check-row"><input type="checkbox" id="kCi" checked><label for="kCi">Automated CI/CD + test suite present</label></div>
             <div class="check-row"><input type="checkbox" id="kBus"><label for="kBus">Healthy Git bus-factor (2+ active maintainers)</label></div>
@@ -313,7 +388,7 @@
           </details>
           <details class="faq-item" name="faq">
             <summary>Can I use AuditDeck directly inside Claude Code, Cursor, or Windsurf?</summary>
-            <p>Yes. Run <code>npx -y github:danielneuron/auditdeck mcp</code> as a local stdio MCP server (or pull our official OCI container <code>ghcr.io/danielneuron/auditdeck:1.0.0</code> from the Official MCP Registry) to expose 4 audit &amp; PDF generation tools right inside your coding agent.</p>
+            <p>Yes. Run <code>npx -y github:danielneuron/auditdeck mcp</code> as a local stdio MCP server (or pull our official OCI container <code>ghcr.io/danielneuron/auditdeck:1.1.0</code> from the Official MCP Registry) to expose 4 audit &amp; PDF generation tools plus 2 guided MCP prompts right inside your coding agent.</p>
           </details>
           <details class="faq-item" name="faq">
             <summary>How does the one-time Pro / Agency license work?</summary>
@@ -347,12 +422,85 @@
     ["kSecrets", "kEnv", "kLock", "kCi", "kBus", "kDocs"].forEach((id) => {
       document.getElementById(id).addEventListener("change", updateSim);
     });
-    document.getElementById("copyBtn").addEventListener("click", async () => {
+    const copyTimers = new WeakMap();
+    let lastCopyMsg = "";
+    function reportCopy(button, ok) {
+      const tip = button.nextElementSibling;
+      clearTimeout(copyTimers.get(button));
+      button.removeAttribute("data-copied");
+      button.removeAttribute("data-failed");
+      let message = ok ? "Copied" : "Copy failed";
+      if (message === lastCopyMsg) message += "\u00A0";
+      lastCopyMsg = message;
+      tip.textContent = "";
+      void button.offsetWidth;
+      button.setAttribute(ok ? "data-copied" : "data-failed", "");
+      requestAnimationFrame(() => { tip.textContent = message; });
+      copyTimers.set(button, setTimeout(() => {
+        button.removeAttribute("data-copied");
+        button.removeAttribute("data-failed");
+        tip.textContent = "";
+      }, 2000));
+    }
+    async function runCopy(button, target) {
+      const text = target.innerText.trim();
+      if (!text) return;
       try {
-        await navigator.clipboard.writeText(document.getElementById("installCmd").textContent);
-        document.getElementById("copyBtn").textContent = "Copied!";
-        setTimeout(() => { document.getElementById("copyBtn").textContent = "Copy"; }, 1800);
-      } catch {}
+        await navigator.clipboard.writeText(text);
+        reportCopy(button, true);
+      } catch {
+        reportCopy(button, false);
+      }
+    }
+    if ("CommandEvent" in window) {
+      document.addEventListener("command", (event) => {
+        if (event.command === "--copy") runCopy(event.source, event.target);
+      }, true);
+    } else {
+      document.addEventListener("click", (event) => {
+        if (event.defaultPrevented) return;
+        const button = event.target.closest('button[command="--copy"]');
+        if (!button) return;
+        const target = document.getElementById(button.getAttribute("commandfor"));
+        if (target) runCopy(button, target);
+      });
+    }
+
+    const qsTabs = Array.from(document.querySelectorAll(".qs-tab"));
+    const qsPanels = Array.from(document.querySelectorAll('.qs-panels > [role="tabpanel"]'));
+    function selectTab(selected, moveFocus = false) {
+      qsTabs.forEach((tab, idx) => {
+        const active = tab === selected;
+        tab.setAttribute("aria-selected", String(active));
+        tab.tabIndex = active ? 0 : -1;
+        tab.toggleAttribute("focusgroupstart", active);
+        const panel = qsPanels[idx];
+        if (panel) {
+          if (active) panel.removeAttribute("hidden");
+          else panel.setAttribute("hidden", "until-found");
+        }
+      });
+      selected.scrollIntoView({ block: "nearest", inline: "nearest", container: "nearest" });
+      if (moveFocus) selected.focus();
+    }
+    qsTabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => selectTab(tab));
+      tab.addEventListener("focus", () => selectTab(tab));
+      tab.addEventListener("keydown", (event) => {
+        if (Object.hasOwn(HTMLElement.prototype, "focusGroup")) return;
+        let next = -1;
+        if (event.key === "ArrowRight") next = (idx + 1) % qsTabs.length;
+        else if (event.key === "ArrowLeft") next = (idx - 1 + qsTabs.length) % qsTabs.length;
+        else if (event.key === "Home") next = 0;
+        else if (event.key === "End") next = qsTabs.length - 1;
+        if (next >= 0) {
+          event.preventDefault();
+          selectTab(qsTabs[next], true);
+        }
+      });
+    });
+    qsPanels.forEach((panel, idx) => {
+      panel.addEventListener("beforematch", () => selectTab(qsTabs[idx]));
     });
     updateSim();
   </script>

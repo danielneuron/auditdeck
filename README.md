@@ -3,6 +3,7 @@
 [![CI](https://github.com/danielneuron/auditdeck/actions/workflows/ci.yml/badge.svg)](https://github.com/danielneuron/auditdeck/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Live Preview](https://img.shields.io/badge/Live%20Scorecard-GitHub%20Pages-175cd3)](https://danielneuron.github.io/auditdeck/)
+[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-v1.1.0-0f766e)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.danielneuron%2Fauditdeck/versions)
 [![AuditDeck MCP server on Glama](https://glama.ai/mcp/servers/danielneuron/auditdeck/badges/score.svg)](https://glama.ai/mcp/servers/danielneuron/auditdeck)
 
 **Turn any local Git repository into a boardroom-ready Client Codebase Audit & Project Handover PDF in 5 seconds.**
@@ -72,6 +73,14 @@ auditdeck activate ADECK-XXXX-XXXX-XXXX   # or ADAGY-XXXX-XXXX-XXXX for Agency
 Ask your AI coding agent directly:
 > *"Audit this repository for security, lockfiles, tests, and Git bus factor, then generate a client handover PDF for Acme FinTech."*
 
+Add in one command for **Claude Code**:
+
+```bash
+claude mcp add auditdeck -- npx -y github:danielneuron/auditdeck mcp
+```
+
+Or add to your MCP client config (`~/.claude.json`, `.mcp.json`, Cursor MCP settings, Cline/Roo Code MCP, or `claude_desktop_config.json`), or run via our Official MCP Registry OCI image (`ghcr.io/danielneuron/auditdeck:1.1.0`):
+
 ```json
 {
   "mcpServers": {
@@ -83,7 +92,9 @@ Ask your AI coding agent directly:
 }
 ```
 
-**Exposed MCP Tools (4):** `auditdeck_audit_repo`, `auditdeck_scan_secrets`, `auditdeck_generate_pdf`, `auditdeck_export_report`.
+**Exposed MCP Tools (4) & Guided Prompts (2):**
+- `auditdeck_audit_repo`, `auditdeck_scan_secrets`, `auditdeck_generate_pdf`, `auditdeck_export_report`
+- Guided Prompts: `client-handover-audit`, `pre-release-security-check`
 
 ---
 
