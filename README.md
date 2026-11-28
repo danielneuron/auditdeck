@@ -56,7 +56,9 @@ npx github:danielneuron/auditdeck scan .
 - **Jira / Linear-Ready Findings CSV Export** (formula-injection sanitized)
 - **Agency Multi-Repo Portfolio Rollup (`auditdeck merge`)**: Consolidate multiple service repos into one M&A / technical due-diligence PDF dossier (up to 25 team machines).
 
+Unlock Pro, Agency, or the Best-Value Bundle ([preview a real 3-page White-Label Sample Pro PDF](https://danielneuron.github.io/auditdeck/sample-audit-pro.pdf)):
 - **[Get AuditDeck Pro — $29 one-time (Solo, up to 3 machines)](https://buy.polar.sh/polar_cl_ZRLokSvuP7MotMoiBE87tZgbO22LNIywhvhKW0RVv95)**
+- **[Get Dev CLI & MCP Pro Bundle — $39 one-time (Save $9: AuditDeck Pro + PromptBill Pro)](https://buy.polar.sh/polar_cl_UVB0LzPKWpKwgE16tHFYvTlwOpsRzQN6IyYGT4Y87zn)**
 - **[Get AuditDeck Agency — $69 one-time (Team, up to 25 machines)](https://buy.polar.sh/polar_cl_n0PymyNF5am2jVj8kTEUYJI4aA7MWDnLKpZez0tcskm)**
 
 ```bash

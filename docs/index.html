@@ -169,6 +169,13 @@
     ul.checks li::before { content: "✓ "; color: var(--ok); font-weight: 800; }
 
     .faq-list { display: grid; gap: 10px; }
+    .bundle-box {
+      margin-top: 20px; background: var(--surface-alt); border: 2px solid var(--brand);
+      border-radius: 14px; padding: 20px 24px; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .bundle-copy h3 { margin: 0 0 4px; font-size: 1.15rem; }
+    .bundle-copy p { margin: 0; color: var(--muted); font-size: 0.92rem; max-width: 640px; }
     details.faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; }
     details.faq-item[open] { border-color: var(--brand); }
     details.faq-item summary { font-weight: 700; cursor: pointer; }
@@ -201,7 +208,8 @@
         <p>AuditDeck scans any local Git repository for leaked secrets, lockfile hygiene, CI/CD, tests, Git bus-factor, and handover docs—then outputs a white-label multi-page PDF report with zero client code ever leaving your laptop.</p>
         <div class="cta-row">
           <a class="btn primary" href="https://buy.polar.sh/polar_cl_ZRLokSvuP7MotMoiBE87tZgbO22LNIywhvhKW0RVv95" target="_blank" rel="noopener">Unlock AuditDeck Pro — $29 one-time</a>
-          <a class="btn" href="https://github.com/danielneuron/auditdeck" target="_blank" rel="noopener">View Free OSS on GitHub</a>
+          <a class="btn" href="./sample-audit-pro.pdf" target="_blank" rel="noopener">View Real Sample 3-Page Pro PDF</a>
+          <a class="btn" href="https://github.com/danielneuron/auditdeck" target="_blank" rel="noopener">GitHub (MIT)</a>
         </div>
         <div class="code-bar">
           <code id="installCmd">npx github:danielneuron/auditdeck scan --demo</code>
@@ -286,6 +294,13 @@
             </ul>
             <a class="btn" href="https://buy.polar.sh/polar_cl_n0PymyNF5am2jVj8kTEUYJI4aA7MWDnLKpZez0tcskm" target="_blank" rel="noopener">Buy Agency Team ($69)</a>
           </div>
+        </div>
+        <div class="bundle-box">
+          <div class="bundle-copy">
+            <h3>Best Value: Dev CLI &amp; MCP Pro Bundle — $39 one-time (Save $9)</h3>
+            <p>Get <strong>AuditDeck Pro ($29)</strong> + <strong>PromptBill Pro ($19)</strong> together in one lifetime bundle (up to 3 machines each) — white-label codebase handover PDFs + AI coding client invoices.</p>
+          </div>
+          <a class="btn primary" href="https://buy.polar.sh/polar_cl_UVB0LzPKWpKwgE16tHFYvTlwOpsRzQN6IyYGT4Y87zn" target="_blank" rel="noopener">Get Both Pro Tools — $39</a>
         </div>
       </section>
 
