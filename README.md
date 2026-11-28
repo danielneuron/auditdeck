@@ -3,6 +3,7 @@
 [![CI](https://github.com/danielneuron/auditdeck/actions/workflows/ci.yml/badge.svg)](https://github.com/danielneuron/auditdeck/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Live Preview](https://img.shields.io/badge/Live%20Scorecard-GitHub%20Pages-175cd3)](https://danielneuron.github.io/auditdeck/)
+[![AuditDeck MCP server on Glama](https://glama.ai/mcp/servers/danielneuron/auditdeck/badges/score.svg)](https://glama.ai/mcp/servers/danielneuron/auditdeck)
 
 **Turn any local Git repository into a boardroom-ready Client Codebase Audit & Project Handover PDF in 5 seconds.**
 
