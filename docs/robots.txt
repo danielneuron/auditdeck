@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://danielneuron.github.io/auditdeck/sitemap.xml

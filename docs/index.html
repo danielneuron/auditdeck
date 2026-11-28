@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>AuditDeck — Turn Any Git Repo into a Client Codebase Audit &amp; Handover PDF</title>
+  <meta name="description" content="100% local-first, zero-dependency CLI &amp; MCP server that audits Git repositories for secrets, lockfiles, CI/tests, bus-factor &amp; handover readiness, and exports white-label Client Audit PDF reports.">
+  <link rel="canonical" href="https://danielneuron.github.io/auditdeck/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://danielneuron.github.io/auditdeck/">
+  <meta property="og:title" content="AuditDeck — Boardroom-Ready Client Codebase Audit &amp; Handover PDFs in 5 Seconds">
+  <meta property="og:description" content="100% local-first CLI &amp; MCP server for freelancers and dev agencies. 5-pillar technical scorecard, masked secret scan, 30-day remediation roadmap &amp; white-label client PDF.">
+  <meta property="og:image" content="https://danielneuron.github.io/auditdeck/social-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AuditDeck — Local-First Client Codebase Audit &amp; Handover PDF Studio">
+  <meta name="twitter:description" content="Audit any local Git repo in 5 seconds and deliver a boardroom-ready client PDF report with zero code leaving your laptop.">
+  <meta name="twitter:image" content="https://danielneuron.github.io/auditdeck/social-card.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "AuditDeck",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "macOS, Linux, Windows",
+    "softwareVersion": "1.0.0",
+    "url": "https://danielneuron.github.io/auditdeck/",
+    "downloadUrl": "https://github.com/danielneuron/auditdeck",
+    "license": "https://opensource.org/licenses/MIT",
+    "description": "100% local-first, zero-dependency CLI and MCP server that audits Git repositories and generates boardroom-ready Client Codebase Audit and Project Handover PDF reports.",
+    "offers": [
+      { "@type": "Offer", "name": "AuditDeck Free (MIT)", "price": "0", "priceCurrency": "USD" },
+      { "@type": "Offer", "name": "AuditDeck Pro (Solo One-Time)", "price": "29", "priceCurrency": "USD", "url": "https://buy.polar.sh/polar_cl_ZRLokSvuP7MotMoiBE87tZgbO22LNIywhvhKW0RVv95" },
+      { "@type": "Offer", "name": "AuditDeck Agency (Team One-Time, 25 machines)", "price": "69", "priceCurrency": "USD", "url": "https://buy.polar.sh/polar_cl_n0PymyNF5am2jVj8kTEUYJI4aA7MWDnLKpZez0tcskm" }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg-light: #f8fafc;
+      --bg-dark: #090d16;
+      --surface-light: #ffffff;
+      --surface-dark: #111827;
+      --surface-alt-light: #eff4fb;
+      --surface-alt-dark: #182235;
+      --text-light: #0f172a;
+      --text-dark: #f1f5f9;
+      --muted-light: #475569;
+      --muted-dark: #94a3b8;
+      --border-light: #dbe3ef;
+      --border-dark: #243047;
+      --brand-light: #175cd3;
+      --brand-dark: #60a5fa;
+      --brand-text-light: #ffffff;
+      --brand-text-dark: #061024;
+      --ok-light: #15803d;
+      --ok-dark: #4ade80;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-alt: var(--surface-alt-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --brand: var(--brand-light);
+      --brand-text: var(--brand-text-light);
+      --ok: var(--ok-light);
+
+      @media (prefers-color-scheme: dark) {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-alt: var(--surface-alt-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --border: var(--border-dark);
+        --brand: var(--brand-dark);
+        --brand-text: var(--brand-text-dark);
+        --ok: var(--ok-dark);
+      }
+
+      @supports (color: light-dark(white, black)) {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-text: light-dark(var(--brand-text-light), var(--brand-text-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+      }
+
+      color-scheme: light dark;
+      accent-color: var(--brand);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 20px 80px; }
+    nav {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      padding-bottom: 18px; border-bottom: 1px solid var(--border);
+    }
+    .logo { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; text-decoration: none; color: var(--text); }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; list-style: none; margin: 0; padding: 0; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.92rem; font-weight: 500; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a.btn.primary { color: var(--brand-text); padding: 8px 14px; font-size: 0.86rem; }
+
+    .hero { padding: 52px 0 32px; text-align: center; max-width: 840px; margin: 0 auto; }
+    .pill {
+      display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem;
+      font-weight: 600; background: var(--surface-alt); border: 1px solid var(--border); color: var(--brand);
+    }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.12; letter-spacing: -0.03em; margin: 16px 0; }
+    .hero p { font-size: 1.1rem; color: var(--muted); margin: 0 auto 24px; max-width: 680px; }
+    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 22px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 10px;
+      font-weight: 700; font-size: 0.95rem; text-decoration: none; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); cursor: pointer;
+    }
+    .btn.primary { background: var(--brand); color: var(--brand-text); border-color: var(--brand); }
+    .btn.compact { padding: 4px 10px; font-size: 0.8rem; }
+    .code-bar {
+      display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--border); font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.9rem;
+    }
+    .hero-media { margin: 28px 0 0; }
+    .hero-media img {
+      width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--border); display: block;
+    }
+
+    section { margin-top: 56px; }
+    h2 { font-size: 1.6rem; letter-spacing: -0.02em; margin: 0 0 12px; }
+    .sub { color: var(--muted); margin: 0 0 24px; }
+
+    .sim-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 20px; align-items: start; }
+    @media (max-width: 820px) { .sim-grid { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
+    .check-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--border); }
+    .check-row:last-child { border-bottom: 0; }
+    .check-row label { flex: 1; font-weight: 600; font-size: 0.92rem; cursor: pointer; }
+
+    .score-hero { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; }
+    .score-big { font-size: 2.2rem; font-weight: 800; color: var(--brand); letter-spacing: -0.03em; }
+    .bar-wrap { margin: 10px 0; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 600; margin-bottom: 4px; }
+    .bar-track { height: 8px; border-radius: 999px; background: var(--surface-alt); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--brand); width: var(--pct, 80%); transition: width 0.2s ease; }
+
+    .pricing { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    @media (max-width: 900px) { .pricing { grid-template-columns: 1fr; } }
+    .price-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; display: flex; flex-direction: column; }
+    .price-card.featured { border: 2px solid var(--brand); }
+    .tier-badge { align-self: flex-start; margin-bottom: 6px; }
+    .price-tag { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em; margin: 10px 0; }
+    .price-unit { font-size: 0.95rem; font-weight: 500; color: var(--muted); }
+    .price-desc { color: var(--muted); margin: 0; }
+    ul.checks { list-style: none; padding: 0; margin: 16px 0 24px; flex: 1; }
+    ul.checks li { padding: 5px 0; font-size: 0.93rem; }
+    ul.checks li::before { content: "✓ "; color: var(--ok); font-weight: 800; }
+
+    .faq-list { display: grid; gap: 10px; }
+    details.faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; }
+    details.faq-item[open] { border-color: var(--brand); }
+    details.faq-item summary { font-weight: 700; cursor: pointer; }
+    details.faq-item p { margin: 10px 0 0; color: var(--muted); font-size: 0.94rem; }
+
+    footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.88rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    footer a { color: var(--brand); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <nav aria-label="Primary navigation">
+        <a class="logo" href="#">AuditDeck</a>
+        <ul class="nav-links">
+          <li><a href="#scorecard">Live Scorecard</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="https://danielneuron.github.io/promptbill/" target="_blank" rel="noopener">PromptBill</a></li>
+          <li><a href="https://github.com/danielneuron/auditdeck" target="_blank" rel="noopener">GitHub (MIT)</a></li>
+          <li><a class="btn primary" href="https://buy.polar.sh/polar_cl_ZRLokSvuP7MotMoiBE87tZgbO22LNIywhvhKW0RVv95" target="_blank" rel="noopener">Get Pro — $29</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+      <div class="hero">
+        <span class="pill">v1.0 • CLI + MCP Server • 100% Local-First • Zero Dependencies • MIT</span>
+        <h1>Deliver boardroom-ready client codebase audit PDFs in 5 seconds.</h1>
+        <p>AuditDeck scans any local Git repository for leaked secrets, lockfile hygiene, CI/CD, tests, Git bus-factor, and handover docs—then outputs a white-label multi-page PDF report with zero client code ever leaving your laptop.</p>
+        <div class="cta-row">
+          <a class="btn primary" href="https://buy.polar.sh/polar_cl_ZRLokSvuP7MotMoiBE87tZgbO22LNIywhvhKW0RVv95" target="_blank" rel="noopener">Unlock AuditDeck Pro — $29 one-time</a>
+          <a class="btn" href="https://github.com/danielneuron/auditdeck" target="_blank" rel="noopener">View Free OSS on GitHub</a>
+        </div>
+        <div class="code-bar">
+          <code id="installCmd">npx github:danielneuron/auditdeck scan --demo</code>
+          <button type="button" class="btn compact" id="copyBtn">Copy</button>
+        </div>
+        <div class="hero-media">
+          <img src="./social-card.png" alt="AuditDeck CLI audit scorecard and white-label Client Handover PDF report preview" width="1280" height="720" fetchpriority="high">
+        </div>
+      </div>
+
+      <section id="scorecard" aria-labelledby="sim-heading">
+        <h2 id="sim-heading">Interactive 5-Pillar Scorecard Simulator</h2>
+        <p class="sub">Toggle common client repository conditions to preview how AuditDeck scores technical health and prioritizes remediation.</p>
+        <div class="sim-grid">
+          <div class="card">
+            <div class="check-row"><input type="checkbox" id="kSecrets" checked><label for="kSecrets">Zero hardcoded API keys / private keys</label></div>
+            <div class="check-row"><input type="checkbox" id="kEnv"><label for="kEnv">Live `.env` excluded from handover tree</label></div>
+            <div class="check-row"><input type="checkbox" id="kLock" checked><label for="kLock">Committed lockfile &amp; pinned versions</label></div>
+            <div class="check-row"><input type="checkbox" id="kCi" checked><label for="kCi">Automated CI/CD + test suite present</label></div>
+            <div class="check-row"><input type="checkbox" id="kBus"><label for="kBus">Healthy Git bus-factor (2+ active maintainers)</label></div>
+            <div class="check-row"><input type="checkbox" id="kDocs" checked><label for="kDocs">Comprehensive README + LICENSE file</label></div>
+          </div>
+          <div class="card" aria-live="polite">
+            <div class="score-hero">
+              <div>
+                <strong>EXECUTIVE HEALTH SCORE</strong>
+                <div class="price-desc">Client Handover Readiness</div>
+              </div>
+              <div class="score-big" id="oScore">85 / 100 (B)</div>
+            </div>
+            <div class="bar-wrap"><div class="bar-head"><span>Security &amp; Secret Hygiene (30%)</span><span id="pSec">82</span></div><div class="bar-track"><div class="bar-fill" id="bSec"></div></div></div>
+            <div class="bar-wrap"><div class="bar-head"><span>Dependencies &amp; Supply Chain (20%)</span><span id="pDep">100</span></div><div class="bar-track"><div class="bar-fill" id="bDep"></div></div></div>
+            <div class="bar-wrap"><div class="bar-head"><span>Testing, CI/CD &amp; Quality (20%)</span><span id="pCi">100</span></div><div class="bar-track"><div class="bar-fill" id="bCi"></div></div></div>
+            <div class="bar-wrap"><div class="bar-head"><span>Git Bus-Factor &amp; Maintainability (15%)</span><span id="pGit">78</span></div><div class="bar-track"><div class="bar-fill" id="bGit"></div></div></div>
+            <div class="bar-wrap"><div class="bar-head"><span>Documentation &amp; Handover (15%)</span><span id="pDoc">100</span></div><div class="bar-track"><div class="bar-fill" id="bDoc"></div></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="pricing" aria-labelledby="pricing-heading">
+        <h2 id="pricing-heading">Simple One-Time Licensing — Built for Consultants &amp; Agencies</h2>
+        <p class="sub">Pays for itself on your very first paid client codebase audit or project handover. Zero recurring SaaS fees.</p>
+        <div class="pricing">
+          <div class="price-card">
+            <h3>Free Open-Source (MIT)</h3>
+            <div class="price-tag">$0</div>
+            <p class="price-desc">Run full 5-pillar local audits and MCP server tools on any repo.</p>
+            <ul class="checks">
+              <li>5-pillar local scanner (Security, Deps, CI, Git, Docs)</li>
+              <li>Masked secret &amp; <code>.env</code> detector</li>
+              <li>Local stdio MCP server (<code>auditdeck mcp</code>)</li>
+              <li>Markdown &amp; JSON audit report exports</li>
+              <li>2-page watermarked PDF preview</li>
+            </ul>
+            <a class="btn" href="https://github.com/danielneuron/auditdeck" target="_blank" rel="noopener">Use Free via GitHub / npx</a>
+          </div>
+          <div class="price-card featured">
+            <span class="pill tier-badge">Most Popular • Solo Consultant</span>
+            <h3>AuditDeck Pro</h3>
+            <div class="price-tag">$29 <span class="price-unit">one-time</span></div>
+            <p class="price-desc">Deliver white-label branded PDF reports to clients. Up to 3 machines, lifetime v1.x updates.</p>
+            <ul class="checks">
+              <li>Unwatermarked, custom-branded white-label PDF reports</li>
+              <li>Page 3: 30-Day Prioritized Remediation Roadmap</li>
+              <li>Formal Client Handover Acknowledgment &amp; Sign-Off block</li>
+              <li>Jira &amp; Linear-ready CSV findings export (formula-safe)</li>
+              <li>Instant Polar.sh key (<code>ADECK-</code>) — 14-day refund</li>
+            </ul>
+            <a class="btn primary" href="https://buy.polar.sh/polar_cl_ZRLokSvuP7MotMoiBE87tZgbO22LNIywhvhKW0RVv95" target="_blank" rel="noopener">Buy AuditDeck Pro ($29)</a>
+          </div>
+          <div class="price-card">
+            <span class="pill tier-badge">Agencies • M&amp;A Due Diligence</span>
+            <h3>AuditDeck Agency</h3>
+            <div class="price-tag">$69 <span class="price-unit">one-time</span></div>
+            <p class="price-desc">For engineering shops auditing multi-repo client portfolios. Up to 25 team machines.</p>
+            <ul class="checks">
+              <li>Everything in AuditDeck Pro for up to 25 team machines</li>
+              <li>Multi-repo portfolio rollup (<code>auditdeck merge</code>)</li>
+              <li>Consolidated M&amp;A / multi-service handover PDF dossiers</li>
+              <li>Unlimited clients &amp; agency branding profiles</li>
+              <li>Instant Polar.sh team key (<code>ADAGY-</code>) — 14-day refund</li>
+            </ul>
+            <a class="btn" href="https://buy.polar.sh/polar_cl_n0PymyNF5am2jVj8kTEUYJI4aA7MWDnLKpZez0tcskm" target="_blank" rel="noopener">Buy Agency Team ($69)</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="faq-item" name="faq">
+            <summary>Does AuditDeck upload client source code or secrets to any server?</summary>
+            <p>Never. AuditDeck has zero runtime dependencies and zero telemetry. Every file scan, Git command, CSV export, and PDF generation runs 100% locally on your machine, and detected secret strings are always masked in reports. The only optional network request is Polar.sh license activation if you unlock Pro/Agency.</p>
+          </details>
+          <details class="faq-item" name="faq">
+            <summary>Can I use AuditDeck directly inside Claude Code, Cursor, or Windsurf?</summary>
+            <p>Yes. Run <code>npx -y github:danielneuron/auditdeck mcp</code> as a local stdio MCP server (or pull our official OCI container <code>ghcr.io/danielneuron/auditdeck:1.0.0</code> from the Official MCP Registry) to expose 4 audit &amp; PDF generation tools right inside your coding agent.</p>
+          </details>
+          <details class="faq-item" name="faq">
+            <summary>How does the one-time Pro / Agency license work?</summary>
+            <p>Pay once via Polar.sh (Stripe checkout) and immediately receive your license key (<code>ADECK-</code> for up to 3 machines or <code>ADAGY-</code> for up to 25 machines) with 7-day offline grace, lifetime v1.x updates, and a 14-day no-questions refund guarantee.</p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Built by <strong>danielneuron</strong> • MIT Open-Core • Also see <a href="https://danielneuron.github.io/promptbill/" target="_blank" rel="noopener">PromptBill</a> (AI Coding Invoices)</span>
+      <span>Payments &amp; Tax handled securely by Polar.sh</span>
+    </footer>
+  </div>
+
+  <script>
+    function updateSim() {
+      const sec = (document.getElementById("kSecrets").checked ? 82 : 34) + (document.getElementById("kEnv").checked ? 18 : 0);
+      const dep = document.getElementById("kLock").checked ? 100 : 64;
+      const ci = document.getElementById("kCi").checked ? 100 : 58;
+      const git = document.getElementById("kBus").checked ? 100 : 78;
+      const doc = document.getElementById("kDocs").checked ? 100 : 62;
+      const overall = Math.round(sec * 0.3 + dep * 0.2 + ci * 0.2 + git * 0.15 + doc * 0.15);
+      const grade = overall >= 88 ? "A" : overall >= 76 ? "B" : overall >= 62 ? "C" : overall >= 48 ? "D" : "F";
+      document.getElementById("oScore").textContent = `${overall} / 100 (${grade})`;
+      [["Sec", sec], ["Dep", dep], ["Ci", ci], ["Git", git], ["Doc", doc]].forEach(([k, v]) => {
+        document.getElementById("p" + k).textContent = `${v}/100`;
+        document.getElementById("b" + k).style.setProperty("--pct", `${v}%`);
+      });
+    }
+    ["kSecrets", "kEnv", "kLock", "kCi", "kBus", "kDocs"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", updateSim);
+    });
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(document.getElementById("installCmd").textContent);
+        document.getElementById("copyBtn").textContent = "Copied!";
+        setTimeout(() => { document.getElementById("copyBtn").textContent = "Copy"; }, 1800);
+      } catch {}
+    });
+    updateSim();
+  </script>
+</body>
+</html>
