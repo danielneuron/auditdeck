@@ -1,0 +1,736 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 4625 >>
+stream
+0.060 0.110 0.220 rg
+0.00 676.00 612.00 116.00 re f
+0.090 0.360 0.830 rg
+0.00 672.00 612.00 4.00 re f
+BT
+0.580 0.770 0.990 rg
+/F2 11 Tf
+48.00 756.00 Td
+(NORTHSTAR ENGINEERING ADVISORY) Tj
+ET
+BT
+1.000 1.000 1.000 rg
+/F2 20 Tf
+48.00 728.00 Td
+(TECHNICAL CODEBASE AUDIT & HANDOVER REPORT) Tj
+ET
+BT
+0.820 0.880 0.960 rg
+/F1 10 Tf
+48.00 702.00 Td
+(Prepared for Acme FinTech Pty Ltd  *  Repository: acme-payments-platform  *  Date: 2026-11-28) Tj
+ET
+0.960 0.980 1.000 rg
+48.00 560.00 165.00 92.00 re f
+1.50 w
+0.090 0.360 0.830 RG
+48.00 560.00 165.00 92.00 re S
+BT
+0.350 0.420 0.520 rg
+/F2 9 Tf
+64.00 632.00 Td
+(OVERALL HEALTH) Tj
+ET
+BT
+0.090 0.360 0.830 rg
+/F2 28 Tf
+64.00 594.00 Td
+(81 / 100) Tj
+ET
+BT
+0.090 0.360 0.830 rg
+/F2 12 Tf
+64.00 572.00 Td
+(Grade B) Tj
+ET
+0.980 0.980 0.990 rg
+228.00 610.00 160.00 42.00 re f
+0.80 w
+0.850 0.890 0.940 RG
+228.00 610.00 160.00 42.00 re S
+BT
+0.420 0.480 0.560 rg
+/F2 7.5 Tf
+238.00 639.00 Td
+(CRITICAL / HIGH) Tj
+ET
+BT
+0.090 0.120 0.180 rg
+/F2 11 Tf
+238.00 624.00 Td
+(0 / 2) Tj
+ET
+BT
+0.420 0.480 0.560 rg
+/F1 8 Tf
+314.00 624.00 Td
+(Action items) Tj
+ET
+0.980 0.980 0.990 rg
+400.00 610.00 160.00 42.00 re f
+0.80 w
+0.850 0.890 0.940 RG
+400.00 610.00 160.00 42.00 re S
+BT
+0.420 0.480 0.560 rg
+/F2 7.5 Tf
+410.00 639.00 Td
+(CODEBASE SIZE) Tj
+ET
+BT
+0.090 0.120 0.180 rg
+/F2 11 Tf
+410.00 624.00 Td
+(96 files) Tj
+ET
+BT
+0.420 0.480 0.560 rg
+/F1 8 Tf
+486.00 624.00 Td
+(14,820 LOC) Tj
+ET
+0.980 0.980 0.990 rg
+228.00 560.00 160.00 42.00 re f
+0.80 w
+0.850 0.890 0.940 RG
+228.00 560.00 160.00 42.00 re S
+BT
+0.420 0.480 0.560 rg
+/F2 7.5 Tf
+238.00 589.00 Td
+(GIT BUS FACTOR) Tj
+ET
+BT
+0.090 0.120 0.180 rg
+/F2 11 Tf
+238.00 574.00 Td
+(1) Tj
+ET
+BT
+0.420 0.480 0.560 rg
+/F1 8 Tf
+314.00 574.00 Td
+(148 commits) Tj
+ET
+0.980 0.980 0.990 rg
+400.00 560.00 160.00 42.00 re f
+0.80 w
+0.850 0.890 0.940 RG
+400.00 560.00 160.00 42.00 re S
+BT
+0.420 0.480 0.560 rg
+/F2 7.5 Tf
+410.00 589.00 Td
+(CI & TESTS) Tj
+ET
+BT
+0.090 0.120 0.180 rg
+/F2 11 Tf
+410.00 574.00 Td
+(CI Active) Tj
+ET
+BT
+0.420 0.480 0.560 rg
+/F1 8 Tf
+486.00 574.00 Td
+(14 test files) Tj
+ET
+BT
+0.090 0.120 0.180 rg
+/F2 12 Tf
+48.00 526.00 Td
+(5-PILLAR TECHNICAL SCORECARD) Tj
+ET
+0.80 w
+0.850 0.890 0.940 RG
+48.00 518.00 m 564.00 518.00 l S
+BT
+0.090 0.120 0.180 rg
+/F2 10 Tf
+48.00 492.00 Td
+(Security & Secret Hygiene \(30%\)) Tj
+ET
+BT
+0.090 0.360 0.830 rg
+/F2 10 Tf
+520.00 492.00 Td
+(82/100) Tj
+ET
+0.920 0.940 0.970 rg
+48.00 478.00 516.00 8.00 re f
+0.090 0.360 0.830 rg
+48.00 478.00 423.12 8.00 re f
+BT
+0.090 0.120 0.180 rg
+/F2 10 Tf
+48.00 450.00 Td
+(Dependencies & Supply Chain \(20%\)) Tj
+ET
+BT
+0.090 0.360 0.830 rg
+/F2 10 Tf
+520.00 450.00 Td
+(82/100) Tj
+ET
+0.920 0.940 0.970 rg
+48.00 436.00 516.00 8.00 re f
+0.090 0.360 0.830 rg
+48.00 436.00 423.12 8.00 re f
+BT
+0.090 0.120 0.180 rg
+/F2 10 Tf
+48.00 408.00 Td
+(Testing, CI/CD & Quality \(20%\)) Tj
+ET
+BT
+0.090 0.550 0.280 rg
+/F2 10 Tf
+520.00 408.00 Td
+(91/100) Tj
+ET
+0.920 0.940 0.970 rg
+48.00 394.00 516.00 8.00 re f
+0.090 0.550 0.280 rg
+48.00 394.00 469.56 8.00 re f
+BT
+0.090 0.120 0.180 rg
+/F2 10 Tf
+48.00 366.00 Td
+(Git Bus-Factor & Maintainability \(15%\)) Tj
+ET
+BT
+0.090 0.360 0.830 rg
+/F2 10 Tf
+520.00 366.00 Td
+(78/100) Tj
+ET
+0.920 0.940 0.970 rg
+48.00 352.00 516.00 8.00 re f
+0.090 0.360 0.830 rg
+48.00 352.00 402.48 8.00 re f
+BT
+0.090 0.120 0.180 rg
+/F2 10 Tf
+48.00 324.00 Td
+(Documentation & Handover \(15%\)) Tj
+ET
+BT
+0.090 0.360 0.830 rg
+/F2 10 Tf
+520.00 324.00 Td
+(72/100) Tj
+ET
+0.920 0.940 0.970 rg
+48.00 310.00 516.00 8.00 re f
+0.090 0.360 0.830 rg
+48.00 310.00 371.52 8.00 re f
+BT
+0.090 0.120 0.180 rg
+/F2 12 Tf
+48.00 260.00 Td
+(REPOSITORY & STACK PROFILE) Tj
+ET
+0.80 w
+0.850 0.890 0.940 RG
+48.00 252.00 m 564.00 252.00 l S
+BT
+0.220 0.280 0.360 rg
+/F1 9 Tf
+48.00 232.00 Td
+(Ecosystems Detected: Node.js | Lockfile: Committed | Docker: Yes) Tj
+ET
+BT
+0.220 0.280 0.360 rg
+/F1 9 Tf
+48.00 214.00 Td
+(Dependencies: 18 runtime, 12 dev | License File: Missing) Tj
+ET
+BT
+0.220 0.280 0.360 rg
+/F1 9 Tf
+48.00 196.00 Td
+(Git Contributors: 3 | Top Author Share: 91% | 90d Commits: 64) Tj
+ET
+BT
+0.220 0.280 0.360 rg
+/F1 9 Tf
+48.00 178.00 Td
+(Largest Source Files: src/billing/reconcile.ts \(540 LOC\), src/api/webhooks.ts \(412 LOC\),) Tj
+ET
+BT
+0.220 0.280 0.360 rg
+/F1 9 Tf
+48.00 164.00 Td
+(src/db/ledger.ts \(338 LOC\)) Tj
+ET
+BT
+0.350 0.420 0.520 rg
+/F1 9 Tf
+48.00 72.00 Td
+(Prepared by: Principal Solutions Architect) Tj
+ET
+0.60 w
+0.840 0.880 0.930 RG
+48.00 52.00 m 564.00 52.00 l S
+BT
+0.420 0.480 0.560 rg
+/F1 8 Tf
+48.00 36.00 Td
+(NorthStar Engineering Advisory | advisory@northstar.example - Confidential Client Technical Audit) Tj
+ET
+BT
+0.420 0.480 0.560 rg
+/F1 8 Tf
+516.00 36.00 Td
+(Page 1 of 3) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 4430 >>
+stream
+0.060 0.110 0.220 rg
+0.00 738.00 612.00 54.00 re f
+BT
+1.000 1.000 1.000 rg
+/F2 15 Tf
+48.00 758.00 Td
+(DETAILED FINDINGS & RISK REGISTER) Tj
+ET
+BT
+0.800 0.860 0.950 rg
+/F1 9 Tf
+400.00 760.00 Td
+(acme-payments-platform  *  7 checks evaluated) Tj
+ET
+0.850 0.340 0.080 rg
+48.00 704.00 62.00 15.00 re f
+BT
+1.000 1.000 1.000 rg
+/F2 8 Tf
+54.00 708.00 Td
+(HIGH) Tj
+ET
+BT
+0.090 0.120 0.180 rg
+/F2 10 Tf
+118.00 708.00 Td
+(Live environment file present \(.env.production\)) Tj
+ET
+BT
+0.300 0.360 0.440 rg
+/F1 8.5 Tf
+118.00 693.00 Td
+(Non-template `.env.production` detected in project tree. Risk of leaking credentials in) Tj
+ET
+BT
+0.300 0.360 0.440 rg
+/F1 8.5 Tf
+118.00 681.00 Td
+(handover archives.) Tj
+ET
+BT
+0.090 0.360 0.830 rg
+/F1 8.5 Tf
+118.00 669.00 Td
+(Action \(Quick Win \(<1h\)\): Exclude `.env.production` via `.gitignore`, rotate credentials, and) Tj
+ET
+BT
+0.090 0.360 0.830 rg
+/F1 8.5 Tf
+118.00 657.00 Td
+(ship `.env.example`.) Tj
+ET
+0.50 w
+0.910 0.930 0.960 RG
+48.00 649.00 m 564.00 649.00 l S
+0.850 0.340 0.080 rg
+48.00 631.00 62.00 15.00 re f
+BT
+1.000 1.000 1.000 rg
+/F2 8 Tf
+54.00 635.00 Td
+(HIGH) Tj
+ET
+BT
+0.090 0.120 0.180 rg
+/F2 10 Tf
+118.00 635.00 Td
+(Unpinned wildcard/latest dependency versions \(2\)) Tj
+ET
+BT
+0.300 0.360 0.440 rg
+/F1 8.5 Tf
+118.00 620.00 Td
+(Packages with unpinned versions: stripe-sdk, pdf-helper.) Tj
+ET
+BT
+0.090 0.360 0.830 rg
+/F1 8.5 Tf
+118.00 608.00 Td
+(Action \(Quick Win \(<1h\)\): Pin all dependencies to explicit semver ranges and regenerate) Tj
+ET
+BT
+0.090 0.360 0.830 rg
+/F1 8.5 Tf
+118.00 596.00 Td
+(`package-lock.json`.) Tj
+ET
+0.50 w
+0.910 0.930 0.960 RG
+48.00 588.00 m 564.00 588.00 l S
+0.720 0.520 0.040 rg
+48.00 570.00 62.00 15.00 re f
+BT
+1.000 1.000 1.000 rg
+/F2 8 Tf
+54.00 574.00 Td
+(MEDIUM) Tj
+ET
+BT
+0.090 0.120 0.180 rg
+/F2 10 Tf
+118.00 574.00 Td
+(TypeScript strict mode is not enabled) Tj
+ET
+BT
+0.300 0.360 0.440 rg
+/F1 8.5 Tf
+118.00 559.00 Td
+(`tsconfig.json` does not enable `"strict": true`.) Tj
+ET
+BT
+0.090 0.360 0.830 rg
+/F1 8.5 Tf
+118.00 547.00 Td
+(Action \(Half Day\): Enable `"strict": true` and fix nullability issues before scaling the) Tj
+ET
+BT
+0.090 0.360 0.830 rg
+/F1 8.5 Tf
+118.00 535.00 Td
+(client team.) Tj
+ET
+0.50 w
+0.910 0.930 0.960 RG
+48.00 527.00 m 564.00 527.00 l S
+0.720 0.520 0.040 rg
+48.00 509.00 62.00 15.00 re f
+BT
+1.000 1.000 1.000 rg
+/F2 8 Tf
+54.00 513.00 Td
+(MEDIUM) Tj
+ET
+BT
+0.090 0.120 0.180 rg
+/F2 10 Tf
+118.00 513.00 Td
+(Single-contributor concentration \(Bus Factor = 1, 91% commits\)) Tj
+ET
+BT
+0.300 0.360 0.440 rg
+/F1 8.5 Tf
+118.00 498.00 Td
+(One contractor authored 91% of 148 commits. Knowledge-transfer risk during handover.) Tj
+ET
+BT
+0.090 0.360 0.830 rg
+/F1 8.5 Tf
+118.00 486.00 Td
+(Action \(Half Day\): Run a 90-minute architecture walkthrough and document deployment runbooks.) Tj
+ET
+0.50 w
+0.910 0.930 0.960 RG
+48.00 478.00 m 564.00 478.00 l S
+0.720 0.520 0.040 rg
+48.00 460.00 62.00 15.00 re f
+BT
+1.000 1.000 1.000 rg
+/F2 8 Tf
+54.00 464.00 Td
+(MEDIUM) Tj
+ET
+BT
+0.090 0.120 0.180 rg
+/F2 10 Tf
+118.00 464.00 Td
+(No LICENSE file at repository root) Tj
+ET
+BT
+0.300 0.360 0.440 rg
+/F1 8.5 Tf
+118.00 449.00 Td
+(Explicit IP ownership / commercial license file missing.) Tj
+ET
+BT
+0.090 0.360 0.830 rg
+/F1 8.5 Tf
+118.00 437.00 Td
+(Action \(Quick Win \(<1h\)\): Add `LICENSE` confirming client IP assignment.) Tj
+ET
+0.50 w
+0.910 0.930 0.960 RG
+48.00 429.00 m 564.00 429.00 l S
+0.090 0.550 0.280 rg
+48.00 411.00 62.00 15.00 re f
+BT
+1.000 1.000 1.000 rg
+/F2 8 Tf
+54.00 415.00 Td
+(PASS) Tj
+ET
+BT
+0.090 0.120 0.180 rg
+/F2 10 Tf
+118.00 415.00 Td
+(Automated CI/CD pipeline configured) Tj
+ET
+BT
+0.300 0.360 0.440 rg
+/F1 8.5 Tf
+118.00 400.00 Td
+(GitHub Actions workflows verified on pull requests.) Tj
+ET
+0.50 w
+0.910 0.930 0.960 RG
+48.00 392.00 m 564.00 392.00 l S
+0.090 0.550 0.280 rg
+48.00 374.00 62.00 15.00 re f
+BT
+1.000 1.000 1.000 rg
+/F2 8 Tf
+54.00 378.00 Td
+(PASS) Tj
+ET
+BT
+0.090 0.120 0.180 rg
+/F2 10 Tf
+118.00 378.00 Td
+(Automated test suite present \(14 test files\)) Tj
+ET
+BT
+0.300 0.360 0.440 rg
+/F1 8.5 Tf
+118.00 363.00 Td
+(Unit and integration test files cover core billing and API flows.) Tj
+ET
+0.50 w
+0.910 0.930 0.960 RG
+48.00 355.00 m 564.00 355.00 l S
+0.60 w
+0.840 0.880 0.930 RG
+48.00 52.00 m 564.00 52.00 l S
+BT
+0.420 0.480 0.560 rg
+/F1 8 Tf
+48.00 36.00 Td
+(NorthStar Engineering Advisory | advisory@northstar.example - Confidential Client Technical Audit) Tj
+ET
+BT
+0.420 0.480 0.560 rg
+/F1 8 Tf
+516.00 36.00 Td
+(Page 2 of 3) Tj
+ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 3120 >>
+stream
+0.060 0.110 0.220 rg
+0.00 738.00 612.00 54.00 re f
+BT
+1.000 1.000 1.000 rg
+/F2 14 Tf
+48.00 758.00 Td
+(30-DAY REMEDIATION ROADMAP & HANDOVER SIGN-OFF) Tj
+ET
+BT
+0.090 0.360 0.830 rg
+/F2 10.5 Tf
+48.00 706.00 Td
+(PHASE 1 - IMMEDIATE \(DAYS 1-3\): CRITICAL & HIGH RISKS) Tj
+ET
+0.70 w
+0.850 0.890 0.940 RG
+48.00 701.00 m 564.00 701.00 l S
+BT
+0.090 0.120 0.180 rg
+/F2 9 Tf
+56.00 686.00 Td
+([ ] [HIGH] Live environment file present \(.env.production\) \(Quick Win \(<1h\)\)) Tj
+ET
+BT
+0.300 0.360 0.440 rg
+/F1 8.5 Tf
+70.00 673.00 Td
+(Exclude `.env.production` via `.gitignore`, rotate credentials, and ship `.env.example`.) Tj
+ET
+BT
+0.090 0.120 0.180 rg
+/F2 9 Tf
+56.00 657.00 Td
+([ ] [HIGH] Unpinned wildcard/latest dependency versions \(2\) \(Quick Win \(<1h\)\)) Tj
+ET
+BT
+0.300 0.360 0.440 rg
+/F1 8.5 Tf
+70.00 644.00 Td
+(Pin all dependencies to explicit semver ranges and regenerate `package-lock.json`.) Tj
+ET
+BT
+0.090 0.360 0.830 rg
+/F2 10.5 Tf
+48.00 620.00 Td
+(PHASE 2 - STABILIZATION \(DAYS 4-14\): MEDIUM RISKS) Tj
+ET
+0.70 w
+0.850 0.890 0.940 RG
+48.00 615.00 m 564.00 615.00 l S
+BT
+0.090 0.120 0.180 rg
+/F2 9 Tf
+56.00 600.00 Td
+([ ] [MEDIUM] TypeScript strict mode is not enabled \(Half Day\)) Tj
+ET
+BT
+0.300 0.360 0.440 rg
+/F1 8.5 Tf
+70.00 587.00 Td
+(Enable `"strict": true` and fix nullability issues before scaling the client team.) Tj
+ET
+BT
+0.090 0.120 0.180 rg
+/F2 9 Tf
+56.00 571.00 Td
+([ ] [MEDIUM] Single-contributor concentration \(Bus Factor = 1, 91% commits\) \(Half Day\)) Tj
+ET
+BT
+0.300 0.360 0.440 rg
+/F1 8.5 Tf
+70.00 558.00 Td
+(Run a 90-minute architecture walkthrough and document deployment runbooks.) Tj
+ET
+BT
+0.090 0.120 0.180 rg
+/F2 9 Tf
+56.00 542.00 Td
+([ ] [MEDIUM] No LICENSE file at repository root \(Quick Win \(<1h\)\)) Tj
+ET
+BT
+0.300 0.360 0.440 rg
+/F1 8.5 Tf
+70.00 529.00 Td
+(Add `LICENSE` confirming client IP assignment.) Tj
+ET
+BT
+0.090 0.360 0.830 rg
+/F2 10.5 Tf
+48.00 505.00 Td
+(PHASE 3 - HARDENING \(DAYS 15-30\): LOW RISKS & HYGIENE) Tj
+ET
+0.70 w
+0.850 0.890 0.940 RG
+48.00 500.00 m 564.00 500.00 l S
+BT
+0.090 0.550 0.280 rg
+/F1 9 Tf
+56.00 485.00 Td
+(No open items in this phase - posture verified.) Tj
+ET
+0.970 0.980 1.000 rg
+48.00 96.00 516.00 118.00 re f
+1.00 w
+0.780 0.840 0.920 RG
+48.00 96.00 516.00 118.00 re S
+BT
+0.090 0.120 0.180 rg
+/F2 10 Tf
+64.00 192.00 Td
+(PROJECT HANDOVER ACKNOWLEDGMENT) Tj
+ET
+BT
+0.300 0.360 0.440 rg
+/F1 8.5 Tf
+64.00 174.00 Td
+(This technical audit confirms codebase posture for acme-payments-platform \(Health Score: 81/100, Grade B\).) Tj
+ET
+0.80 w
+0.450 0.520 0.620 RG
+64.00 130.00 m 268.00 130.00 l S
+BT
+0.420 0.480 0.560 rg
+/F1 8 Tf
+64.00 116.00 Td
+(Engineering Lead \(NorthStar Engineering Advisory\)) Tj
+ET
+0.80 w
+0.450 0.520 0.620 RG
+316.00 130.00 m 540.00 130.00 l S
+BT
+0.420 0.480 0.560 rg
+/F1 8 Tf
+316.00 116.00 Td
+(Client Acceptance \(Acme FinTech Pty Ltd\)) Tj
+ET
+0.60 w
+0.840 0.880 0.930 RG
+48.00 52.00 m 564.00 52.00 l S
+BT
+0.420 0.480 0.560 rg
+/F1 8 Tf
+48.00 36.00 Td
+(NorthStar Engineering Advisory | advisory@northstar.example - Confidential Client Technical Audit) Tj
+ET
+BT
+0.420 0.480 0.560 rg
+/F1 8 Tf
+516.00 36.00 Td
+(Page 3 of 3) Tj
+ET
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000127 00000 n 
+0000000197 00000 n 
+0000000272 00000 n 
+0000000408 00000 n 
+0000005085 00000 n 
+0000005221 00000 n 
+0000009703 00000 n 
+0000009840 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+13013
+%%EOF

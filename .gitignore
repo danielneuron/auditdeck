@@ -5,3 +5,5 @@ dist/
 *.csv
 *.tgz
 .DS_Store
+
+!docs/*.pdf
