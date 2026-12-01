@@ -178,12 +178,30 @@
     h2 { font-size: 1.6rem; letter-spacing: -0.02em; margin: 0 0 12px; }
     .sub { color: var(--muted); margin: 0 0 24px; }
 
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
     .sim-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 20px; align-items: start; }
     @media (max-width: 820px) { .sim-grid { grid-template-columns: 1fr; } }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
-    .check-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--border); }
-    .check-row:last-child { border-bottom: 0; }
-    .check-row label { flex: 1; font-weight: 600; font-size: 0.92rem; cursor: pointer; }
+    .audit-form { display: flex; flex-direction: column; gap: 14px; }
+    .field-label { display: block; font-weight: 700; font-size: 0.92rem; margin-bottom: 6px; }
+    .input-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .text-input { flex: 1; min-width: 180px; min-height: 48px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-alt); color: var(--text, #0f172a); font: inherit; font-size: max(1rem, 1em); }
+    .text-input:focus-visible, .btn-scan:focus-visible, .file-drop:focus-within, .btn-action:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .btn-scan { min-height: 48px; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--brand); background: var(--brand); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    .btn-scan:disabled { opacity: 0.65; cursor: wait; }
+    .btn-action { min-height: 48px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text, #0f172a); font: inherit; font-size: max(0.92rem, 0.92em); font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .file-drop { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 12px 14px; border: 1.5px dashed var(--brand); border-radius: 10px; background: var(--surface-alt); cursor: pointer; font-weight: 600; font-size: 0.95rem; }
+    .status-note { font-size: 0.88rem; padding: 10px 12px; border-radius: 8px; background: var(--surface-alt); border: 1px solid var(--border); }
+    .findings-list { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 310px; overflow-y: auto; }
+    .finding-item { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-alt); font-size: 0.86rem; }
+    .finding-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .sev-tag { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.03em; color: #fff; background: #475569; }
+    .sev-CRITICAL { background: #b91c1c; }
+    .sev-HIGH { background: #c2410c; }
+    .sev-MEDIUM { background: #a16207; }
+    .sev-LOW { background: #1d4ed8; }
+    .sev-PASS { background: #15803d; }
 
     .score-hero { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; }
     .score-big { font-size: 2.2rem; font-weight: 800; color: var(--brand); letter-spacing: -0.03em; }
@@ -296,30 +314,71 @@
       </div>
 
       <section id="scorecard" aria-labelledby="sim-heading">
-        <h2 id="sim-heading">Interactive 5-Pillar Scorecard Simulator</h2>
-        <p class="sub">Toggle common client repository conditions to preview how AuditDeck scores technical health and prioritizes remediation.</p>
+        <h2 id="sim-heading">Live Zero-Install 5-Pillar Repository Auditor</h2>
+        <p class="sub">Scan any public GitHub repository live via the GitHub API, or drop/select a local repository folder — 100% in your browser with zero backend uploads.</p>
         <div class="sim-grid">
-          <div class="card">
-            <div class="check-row"><input type="checkbox" id="kSecrets" checked><label for="kSecrets">Zero hardcoded API keys / private keys</label></div>
-            <div class="check-row"><input type="checkbox" id="kEnv"><label for="kEnv">Live <code>.env</code> excluded from handover tree</label></div>
-            <div class="check-row"><input type="checkbox" id="kLock" checked><label for="kLock">Committed lockfile &amp; pinned versions</label></div>
-            <div class="check-row"><input type="checkbox" id="kCi" checked><label for="kCi">Automated CI/CD + test suite present</label></div>
-            <div class="check-row"><input type="checkbox" id="kBus"><label for="kBus">Healthy Git bus-factor (2+ active maintainers)</label></div>
-            <div class="check-row"><input type="checkbox" id="kDocs" checked><label for="kDocs">Comprehensive README + LICENSE file</label></div>
+          <div class="card audit-form">
+            <form id="ghAuditForm">
+              <label class="field-label" for="ghRepoInput">1. Scan Public GitHub Repository (<code>owner/repo</code>)</label>
+              <div class="input-row">
+                <input
+                  id="ghRepoInput"
+                  class="text-input"
+                  type="text"
+                  value="danielneuron/auditdeck"
+                  placeholder="e.g. expressjs/express or owner/repo"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  autocomplete="off"
+                >
+                <button type="submit" id="scanGhBtn" class="btn-scan">Scan GitHub Repo</button>
+              </div>
+            </form>
+
+            <div>
+              <span class="field-label">2. Scan Private Local Repository Folder (0 bytes uploaded)</span>
+              <label class="file-drop" for="repoDirInput">
+                <span>Choose Local Repo Folder...</span>
+                <span class="price-desc">Runs offline in RAM</span>
+              </label>
+              <input id="repoDirInput" class="visually-hidden" type="file" webkitdirectory directory multiple>
+            </div>
+
+            <div>
+              <span class="field-label">3. One-Click Demo Scenarios</span>
+              <div class="btn-row">
+                <button type="button" id="presetDirtyBtn" class="btn-action">Risky Contractor Repo</button>
+                <button type="button" id="presetCleanBtn" class="btn-action">Clean SaaS Repo</button>
+              </div>
+            </div>
+
+            <div id="auditStatus" class="status-note" role="status" aria-live="polite">
+              Ready — click Scan GitHub Repo, pick a local folder, or load a preset.
+            </div>
           </div>
+
           <div class="card" aria-live="polite">
             <div class="score-hero">
               <div>
-                <strong>EXECUTIVE HEALTH SCORE</strong>
-                <div class="price-desc">Client Handover Readiness</div>
+                <strong id="oRepoTitle">SAMPLE: ACME-PAYMENTS-PLATFORM</strong>
+                <div class="price-desc" id="oMeta">5-Pillar Client Handover Readiness</div>
               </div>
-              <div class="score-big" id="oScore">85 / 100 (B)</div>
+              <div class="score-big" id="oScore">62 / 100 (C)</div>
             </div>
-            <div class="bar-wrap"><div class="bar-head"><span>Security &amp; Secret Hygiene (30%)</span><span id="pSec">82</span></div><div class="bar-track"><div class="bar-fill" id="bSec"></div></div></div>
-            <div class="bar-wrap"><div class="bar-head"><span>Dependencies &amp; Supply Chain (20%)</span><span id="pDep">100</span></div><div class="bar-track"><div class="bar-fill" id="bDep"></div></div></div>
-            <div class="bar-wrap"><div class="bar-head"><span>Testing, CI/CD &amp; Quality (20%)</span><span id="pCi">100</span></div><div class="bar-track"><div class="bar-fill" id="bCi"></div></div></div>
-            <div class="bar-wrap"><div class="bar-head"><span>Git Bus-Factor &amp; Maintainability (15%)</span><span id="pGit">78</span></div><div class="bar-track"><div class="bar-fill" id="bGit"></div></div></div>
-            <div class="bar-wrap"><div class="bar-head"><span>Documentation &amp; Handover (15%)</span><span id="pDoc">100</span></div><div class="bar-track"><div class="bar-fill" id="bDoc"></div></div></div>
+            <div class="bar-wrap"><div class="bar-head"><span>Security &amp; Secret Hygiene (30%)</span><span id="pSec">46/100</span></div><div class="bar-track"><div class="bar-fill" id="bSec"></div></div></div>
+            <div class="bar-wrap"><div class="bar-head"><span>Dependencies &amp; Supply Chain (20%)</span><span id="pDep">72/100</span></div><div class="bar-track"><div class="bar-fill" id="bDep"></div></div></div>
+            <div class="bar-wrap"><div class="bar-head"><span>Testing, CI/CD &amp; Quality (20%)</span><span id="pCi">70/100</span></div><div class="bar-track"><div class="bar-fill" id="bCi"></div></div></div>
+            <div class="bar-wrap"><div class="bar-head"><span>Git Bus-Factor &amp; Maintainability (15%)</span><span id="pGit">75/100</span></div><div class="bar-track"><div class="bar-fill" id="bGit"></div></div></div>
+            <div class="bar-wrap"><div class="bar-head"><span>Documentation &amp; Handover (15%)</span><span id="pDoc">62/100</span></div><div class="bar-track"><div class="bar-fill" id="bDoc"></div></div></div>
+
+            <ul id="findingsList" class="findings-list" aria-label="Detected audit findings"></ul>
+
+            <div class="btn-row" style="margin-top: 14px;">
+              <button type="button" id="dlMdBtn" class="btn-action">Download Markdown Summary</button>
+              <a class="btn-action" href="https://buy.polar.sh/polar_cl_ZRLokSvuP7MotMoiBE87tZgbO22LNIywhvhKW0RVv95" target="_blank" rel="noopener">Unlock Unwatermarked PDF ($29)</a>
+              <a class="btn-action" href="https://buy.polar.sh/polar_cl_UVB0LzPKWpKwgE16tHFYvTlwOpsRzQN6IyYGT4Y87zn" target="_blank" rel="noopener">Pro Bundle w/ PromptBill ($39)</a>
+            </div>
           </div>
         </div>
       </section>
@@ -405,22 +464,479 @@
   </div>
 
   <script>
-    function updateSim() {
-      const sec = (document.getElementById("kSecrets").checked ? 82 : 34) + (document.getElementById("kEnv").checked ? 18 : 0);
-      const dep = document.getElementById("kLock").checked ? 100 : 64;
-      const ci = document.getElementById("kCi").checked ? 100 : 58;
-      const git = document.getElementById("kBus").checked ? 100 : 78;
-      const doc = document.getElementById("kDocs").checked ? 100 : 62;
-      const overall = Math.round(sec * 0.3 + dep * 0.2 + ci * 0.2 + git * 0.15 + doc * 0.15);
-      const grade = overall >= 88 ? "A" : overall >= 76 ? "B" : overall >= 62 ? "C" : overall >= 48 ? "D" : "F";
-      document.getElementById("oScore").textContent = `${overall} / 100 (${grade})`;
-      [["Sec", sec], ["Dep", dep], ["Ci", ci], ["Git", git], ["Doc", doc]].forEach(([k, v]) => {
-        document.getElementById("p" + k).textContent = `${v}/100`;
-        document.getElementById("b" + k).style.setProperty("--pct", `${v}%`);
-      });
+    const AUDIT_SKIP_RE = /(^|\/)(node_modules|\.git|dist|build|\.next|\.nuxt|target|vendor|__pycache__|\.venv|venv|coverage|\.turbo)\//i;
+    const AUDIT_TEXT_RE = /\.(ts|tsx|js|jsx|mjs|cjs|py|go|rs|java|kt|rb|php|cs|json|ya?ml|toml|env|ini|cfg|conf|md|txt|sh|sql)$/i;
+    const AUDIT_SECRET_RULES = [
+      { id: "SEC-AWS-KEY", title: "Hardcoded AWS Access Key ID", severity: "CRITICAL", re: /\b(AKIA|ASIA)[0-9A-Z]{16}\b/, remediation: "Revoke key in IAM and inject via secret manager." },
+      { id: "SEC-STRIPE-LIVE", title: "Hardcoded Stripe Live API Key", severity: "CRITICAL", re: /\bsk_live_[0-9a-zA-Z]{16,}\b/, remediation: "Roll Stripe secret key and move to env vars." },
+      { id: "SEC-OPENAI-KEY", title: "Hardcoded AI Provider API Key", severity: "HIGH", re: /\b(?:sk-ant-api03-|sk-proj-|sk-)[A-Za-z0-9_-]{20,}\b/, remediation: "Rotate API key and store in runtime environment." },
+      { id: "SEC-GITHUB-TOKEN", title: "Hardcoded GitHub Token", severity: "CRITICAL", re: /\b(ghp|gho|ghs|ghr)_[A-Za-z0-9_]{24,}\b/, remediation: "Revoke PAT and migrate to short-lived Actions/App tokens." },
+      { id: "SEC-PRIVATE-KEY", title: "Committed Private Key Material", severity: "CRITICAL", re: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/, remediation: "Remove key from history and rotate certificates." },
+    ];
+    let latestAudit = null;
+
+    function penaltyForSev(sev) {
+      if (sev === "CRITICAL") return 28;
+      if (sev === "HIGH") return 16;
+      if (sev === "MEDIUM") return 8;
+      if (sev === "LOW") return 4;
+      return 0;
     }
-    ["kSecrets", "kEnv", "kLock", "kCi", "kBus", "kDocs"].forEach((id) => {
-      document.getElementById(id).addEventListener("change", updateSim);
+
+    function computeBrowserReport(repoName, relPaths, fileContents, gitMeta) {
+      const lowerSet = new Set(relPaths.map((r) => r.toLowerCase()));
+      const findings = [];
+      let secretHits = 0;
+
+      for (const [rel, text] of Object.entries(fileContents)) {
+        const lines = text.split(/\r?\n/);
+        for (let i = 0; i < lines.length; i += 1) {
+          const line = lines[i];
+          if (line.length > 2000) continue;
+          for (const rule of AUDIT_SECRET_RULES) {
+            const m = rule.re.exec(line);
+            if (!m) continue;
+            const raw = m[0];
+            if (/example|placeholder|xxxx|0000|dummy|fake|your_/i.test(raw)) continue;
+            secretHits += 1;
+            const masked = raw.length > 8 ? `${raw.slice(0, 4)}***${raw.slice(-3)}` : "***redacted***";
+            findings.push({
+              id: rule.id,
+              pillar: "security",
+              severity: rule.severity,
+              title: rule.title,
+              detail: `Potential credential (${masked}) at ${rel}:${i + 1}`,
+              remediation: rule.remediation,
+            });
+            break;
+          }
+        }
+      }
+      if (secretHits === 0) {
+        findings.push({
+          id: "SEC-NO-LEAKED-SECRETS",
+          pillar: "security",
+          severity: "PASS",
+          title: "Zero leaked credentials in scanned manifests & files",
+          detail: "No hardcoded cloud, payment, AI, or private keys matched.",
+          remediation: "Keep pre-commit secret scanning enabled.",
+        });
+      }
+
+      const envFiles = relPaths.filter((r) => /(^|\/)\.env(\.(local|prod|production|dev))?$/i.test(r));
+      if (envFiles.length > 0) {
+        findings.push({
+          id: "SEC-ENV-COMMITTED",
+          pillar: "security",
+          severity: "HIGH",
+          title: `Live .env file(s) present (${envFiles.length})`,
+          detail: `Found ${envFiles.slice(0, 3).join(", ")} in tree.`,
+          remediation: "Exclude .env* from Git/handover packages and ship .env.example instead.",
+        });
+      }
+
+      const hasPkg = lowerSet.has("package.json");
+      const hasPy = lowerSet.has("pyproject.toml") || lowerSet.has("requirements.txt");
+      const hasCargo = lowerSet.has("cargo.toml");
+      const hasGo = lowerSet.has("go.mod");
+      const hasLock = ["package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lockb", "uv.lock", "poetry.lock", "cargo.lock", "go.sum"].some((f) => lowerSet.has(f));
+      const ecosystems = [hasPkg && "Node.js", hasPy && "Python", hasCargo && "Rust", hasGo && "Go"].filter(Boolean);
+
+      if (ecosystems.length > 0 && !hasLock) {
+        findings.push({
+          id: "DEP-MISSING-LOCKFILE",
+          pillar: "dependencies",
+          severity: "HIGH",
+          title: "Missing deterministic dependency lockfile",
+          detail: `Detected ${ecosystems.join(", ")} manifest(s) without a committed lockfile.`,
+          remediation: "Commit package-lock.json, pnpm-lock.yaml, uv.lock, Cargo.lock, or go.sum.",
+        });
+      } else if (hasLock) {
+        findings.push({
+          id: "DEP-LOCKFILE-OK",
+          pillar: "dependencies",
+          severity: "PASS",
+          title: "Deterministic dependency lockfile committed",
+          detail: `Lockfile verified for ${ecosystems.join(", ") || "project"}.`,
+          remediation: "Keep lockfiles synced on dependency bumps.",
+        });
+      }
+
+      if (fileContents["package.json"]) {
+        try {
+          const pkg = JSON.parse(fileContents["package.json"]);
+          const allDeps = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
+          const unpinned = Object.entries(allDeps).filter(([, v]) => v === "*" || v === "latest" || String(v).startsWith("http:")).map(([k]) => k);
+          if (unpinned.length > 0) {
+            findings.push({
+              id: "DEP-UNPINNED-VERSIONS",
+              pillar: "dependencies",
+              severity: "HIGH",
+              title: `Unpinned wildcard/latest dependencies (${unpinned.length})`,
+              detail: `Unpinned: ${unpinned.slice(0, 5).join(", ")}.`,
+              remediation: "Pin explicit semver ranges.",
+            });
+          }
+        } catch {
+          // ignore invalid package.json
+        }
+      }
+
+      const hasCi = relPaths.some((r) => /^\.github\/workflows\/.+\.ya?ml$/i.test(r)) || lowerSet.has(".gitlab-ci.yml") || lowerSet.has("jenkinsfile");
+      const testFiles = relPaths.filter((r) => /(^|\/)(__tests__|tests?|spec)\//i.test(r) || /\.(test|spec)\.[^.]+$/i.test(r));
+      if (!hasCi) {
+        findings.push({
+          id: "CI-MISSING",
+          pillar: "testing_ci",
+          severity: "HIGH",
+          title: "No CI/CD workflow configuration detected",
+          detail: "No .github/workflows/*.yml, GitLab CI, or Jenkinsfile found.",
+          remediation: "Add AuditDeck or CI workflow running tests on every PR.",
+        });
+      } else {
+        findings.push({
+          id: "CI-PRESENT",
+          pillar: "testing_ci",
+          severity: "PASS",
+          title: "Automated CI/CD pipeline configured",
+          detail: "CI workflow definition verified in repository.",
+          remediation: "Keep status checks required on default branch.",
+        });
+      }
+      if (testFiles.length === 0) {
+        findings.push({
+          id: "TEST-MISSING",
+          pillar: "testing_ci",
+          severity: "HIGH",
+          title: "No automated test files detected",
+          detail: "No *.test.* / *.spec.* or test directories found.",
+          remediation: "Add regression tests covering core business logic.",
+        });
+      } else {
+        findings.push({
+          id: "TEST-PRESENT",
+          pillar: "testing_ci",
+          severity: "PASS",
+          title: `Automated test suite present (${testFiles.length} file${testFiles.length === 1 ? "" : "s"})`,
+          detail: "Detected unit/integration test files.",
+          remediation: "Maintain coverage thresholds in CI.",
+        });
+      }
+
+      if (fileContents["tsconfig.json"] && !/"strict"\s*:\s*true/.test(fileContents["tsconfig.json"])) {
+        findings.push({
+          id: "QUAL-TS-NON-STRICT",
+          pillar: "testing_ci",
+          severity: "MEDIUM",
+          title: "TypeScript strict mode is not enabled",
+          detail: 'tsconfig.json is missing "strict": true.',
+          remediation: 'Enable "strict": true for safer refactoring.',
+        });
+      }
+
+      if (gitMeta && gitMeta.contributors === 1) {
+        findings.push({
+          id: "GIT-BUS-FACTOR-1",
+          pillar: "git_health",
+          severity: "MEDIUM",
+          title: "Single-contributor concentration (Bus Factor = 1)",
+          detail: "Only 1 contributor recorded; high handover risk.",
+          remediation: "Run onboarding walkthrough & document runbooks.",
+        });
+      } else if (gitMeta && gitMeta.topShare >= 75) {
+        findings.push({
+          id: "GIT-CONCENTRATION",
+          pillar: "git_health",
+          severity: "MEDIUM",
+          title: `High commit concentration (${gitMeta.topShare}% by top contributor)`,
+          detail: `${gitMeta.contributors} contributors overall, dominated by 1 author.`,
+          remediation: "Cross-review PRs and distribute module ownership.",
+        });
+      } else if (gitMeta && gitMeta.contributors >= 2) {
+        findings.push({
+          id: "GIT-BUS-HEALTHY",
+          pillar: "git_health",
+          severity: "PASS",
+          title: `Shared repository ownership (${gitMeta.contributors} contributors)`,
+          detail: `Top contributor accounts for ${gitMeta.topShare}% of recent commits.`,
+          remediation: "Continue multi-maintainer PR reviews.",
+        });
+      } else {
+        findings.push({
+          id: "GIT-LOCAL-NOTE",
+          pillar: "git_health",
+          severity: "LOW",
+          title: "Git commit history skipped in browser sandbox",
+          detail: "Browsers do not execute git log on local folders; run `npx github:danielneuron/auditdeck` for full bus-factor metrics.",
+          remediation: "Run AuditDeck CLI or GitHub Action for full git commit telemetry.",
+        });
+      }
+
+      const hasReadme = [...lowerSet].some((r) => r === "readme.md" || r === "readme");
+      const hasLicense = [...lowerSet].some((r) => r === "license" || r === "license.md" || r === "license.txt");
+      const hasEnvExample = lowerSet.has(".env.example") || lowerSet.has(".env.template");
+      if (!hasReadme) {
+        findings.push({
+          id: "DOC-NO-README",
+          pillar: "documentation",
+          severity: "HIGH",
+          title: "Missing root README documentation",
+          detail: "No README.md found for setup or deployment instructions.",
+          remediation: "Add setup, environment, and architecture runbook to README.md.",
+        });
+      }
+      if (!hasLicense) {
+        findings.push({
+          id: "DOC-NO-LICENSE",
+          pillar: "documentation",
+          severity: "MEDIUM",
+          title: "No LICENSE file at repository root",
+          detail: "Explicit licensing / IP ownership statement missing.",
+          remediation: "Add MIT/Apache or commercial IP assignment LICENSE.",
+        });
+      }
+      if (hasReadme && hasLicense) {
+        findings.push({
+          id: "DOC-READY",
+          pillar: "documentation",
+          severity: "PASS",
+          title: "Core handover docs verified (README + LICENSE)",
+          detail: hasEnvExample ? "README.md, LICENSE, and .env.example present." : "README.md and LICENSE present.",
+          remediation: "Keep environment templates up to date.",
+        });
+      }
+
+      const defs = [
+        { id: "security", label: "Security & Secret Hygiene", weight: 0.3, dom: "Sec" },
+        { id: "dependencies", label: "Dependencies & Supply Chain", weight: 0.2, dom: "Dep" },
+        { id: "testing_ci", label: "Testing, CI/CD & Quality", weight: 0.2, dom: "Ci" },
+        { id: "git_health", label: "Git Bus-Factor & Maintainability", weight: 0.15, dom: "Git" },
+        { id: "documentation", label: "Documentation & Handover", weight: 0.15, dom: "Doc" },
+      ];
+      const pillars = defs.map((d) => {
+        const open = findings.filter((f) => f.pillar === d.id && f.severity !== "PASS");
+        const penalty = open.reduce((acc, f) => acc + penaltyForSev(f.severity), 0);
+        return { ...d, score: Math.max(0, Math.min(100, 100 - penalty)), openCount: open.length };
+      });
+      const overall = Math.round(pillars.reduce((acc, p) => acc + p.score * p.weight, 0));
+      const grade = overall >= 88 ? "A" : overall >= 76 ? "B" : overall >= 62 ? "C" : overall >= 48 ? "D" : "F";
+      return { repoName, overall, grade, totalFiles: relPaths.length, scannedContents: Object.keys(fileContents).length, pillars, findings };
+    }
+
+    function renderAuditReport(report, subtitle) {
+      latestAudit = report;
+      document.getElementById("oRepoTitle").textContent = report.repoName.toUpperCase();
+      document.getElementById("oMeta").textContent = subtitle || `${report.totalFiles} indexed paths · ${report.scannedContents} manifests/files inspected`;
+      document.getElementById("oScore").textContent = `${report.overall} / 100 (${report.grade})`;
+      for (const p of report.pillars) {
+        document.getElementById("p" + p.dom).textContent = `${p.score}/100`;
+        document.getElementById("b" + p.dom).style.setProperty("--pct", `${p.score}%`);
+      }
+
+      const listEl = document.getElementById("findingsList");
+      while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
+
+      const rank = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3, PASS: 4 };
+      const sorted = [...report.findings].sort((a, b) => (rank[a.severity] ?? 9) - (rank[b.severity] ?? 9));
+      for (const f of sorted.slice(0, 12)) {
+        const li = document.createElement("li");
+        li.className = "finding-item";
+
+        const head = document.createElement("div");
+        head.className = "finding-head";
+        const badge = document.createElement("span");
+        badge.className = `sev-tag sev-${f.severity}`;
+        badge.textContent = f.severity;
+        const title = document.createElement("strong");
+        title.textContent = f.title;
+        head.appendChild(badge);
+        head.appendChild(title);
+
+        const detail = document.createElement("div");
+        detail.textContent = `${f.detail} -> ${f.remediation}`;
+        li.appendChild(head);
+        li.appendChild(detail);
+        listEl.appendChild(li);
+      }
+    }
+
+    function setAuditStatus(msg) {
+      const el = document.getElementById("auditStatus");
+      if (el) el.textContent = msg;
+    }
+
+    function applyPreset(kind) {
+      if (kind === "clean") {
+        const paths = ["README.md", "LICENSE", ".env.example", ".gitignore", "package.json", "package-lock.json", "tsconfig.json", ".github/workflows/ci.yml", "src/index.ts", "tests/core.test.ts"];
+        const files = {
+          "package.json": '{"name":"clean-saas-api","dependencies":{"zod":"^3.23.0"},"devDependencies":{"typescript":"^5.6.0"}}',
+          "tsconfig.json": '{"compilerOptions":{"strict":true}}',
+          "src/index.ts": "export const ready = true;\n",
+        };
+        const rep = computeBrowserReport("clean-saas-api", paths, files, { contributors: 4, topShare: 48 });
+        renderAuditReport(rep, "Preset: Clean Production SaaS Handover");
+        setAuditStatus("Loaded clean production preset (94-100/100 Grade A).");
+      } else {
+        const demoAws = "AKIADEMO991827364512";
+        const paths = ["README.md", ".env", "package.json", "src/billing.ts"];
+        const files = {
+          "package.json": '{"name":"acme-payments-platform","dependencies":{"stripe":"latest","axios":"*"}}',
+          "src/billing.ts": `export const KEY_HINT = "${demoAws}";\n`,
+        };
+        const rep = computeBrowserReport("acme-payments-platform", paths, files, { contributors: 1, topShare: 100 });
+        renderAuditReport(rep, "Preset: Risky Contractor Handover (Critical Secret + Missing Lockfile/CI)");
+        setAuditStatus("Loaded risky contractor handover preset — try scanning your own GitHub or local repo.");
+      }
+    }
+
+    async function scanGitHubRepo(rawInput) {
+      const cleaned = rawInput.trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\.git$/, "").replace(/\/+$/, "");
+      const m = /^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/.exec(cleaned);
+      if (!m) {
+        setAuditStatus("Enter a valid public GitHub repo in owner/repo format (for example: danielneuron/auditdeck).");
+        return;
+      }
+      const owner = m[1];
+      const repo = m[2];
+      const btn = document.getElementById("scanGhBtn");
+      btn.disabled = true;
+      setAuditStatus(`Scanning ${owner}/${repo} via public GitHub API...`);
+
+      try {
+        const repoRes = await fetch(`https://api.github.com/repos/${owner}/${repo}`);
+        if (repoRes.status === 404) throw new Error(`Repository ${owner}/${repo} not found or private.`);
+        if (repoRes.status === 403) throw new Error("GitHub API rate limit reached (60 req/hr unauthenticated). Use Local Folder scan or run the CLI locally.");
+        if (!repoRes.ok) throw new Error(`GitHub API error HTTP ${repoRes.status}`);
+        const repoJson = await repoRes.json();
+        const branch = repoJson.default_branch || "main";
+
+        const [treeRes, contribRes] = await Promise.all([
+          fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees/${encodeURIComponent(branch)}?recursive=1`),
+          fetch(`https://api.github.com/repos/${owner}/${repo}/contributors?per_page=10`),
+        ]);
+        if (!treeRes.ok) throw new Error(`Could not fetch git tree (HTTP ${treeRes.status}).`);
+        const treeJson = await treeRes.json();
+        const relPaths = (treeJson.tree || []).filter((t) => t.type === "blob" && !AUDIT_SKIP_RE.test(t.path)).map((t) => t.path);
+
+        let gitMeta = { contributors: 1, topShare: 100 };
+        if (contribRes.ok) {
+          const contribs = await contribRes.json();
+          if (Array.isArray(contribs) && contribs.length > 0) {
+            const total = contribs.reduce((a, c) => a + (c.contributions || 0), 0) || 1;
+            gitMeta = {
+              contributors: contribs.length,
+              topShare: Math.round(((contribs[0].contributions || 0) / total) * 100),
+            };
+          }
+        }
+
+        const priorityNames = new Set(["package.json", "tsconfig.json", "pyproject.toml", "Cargo.toml", "go.mod", ".gitignore", ".env", ".env.local"]);
+        const targets = [];
+        for (const p of relPaths) {
+          if (priorityNames.has(p) || p === "README.md") targets.push(p);
+        }
+        for (const p of relPaths) {
+          if (targets.length >= 10) break;
+          if (!targets.includes(p) && AUDIT_TEXT_RE.test(p) && p.split("/").length <= 3) targets.push(p);
+        }
+
+        const fileContents = {};
+        await Promise.all(
+          targets.map(async (p) => {
+            try {
+              const r = await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(branch)}/${p}`);
+              if (r.ok) {
+                const txt = await r.text();
+                if (txt.length <= 250000) fileContents[p] = txt;
+              }
+            } catch {
+              // ignore fetch failures per file
+            }
+          }),
+        );
+
+        const rep = computeBrowserReport(`${owner}/${repo}`, relPaths, fileContents, gitMeta);
+        renderAuditReport(rep, `Live GitHub API Scan · branch ${branch} · ${gitMeta.contributors} contributors`);
+        setAuditStatus(`Completed live 5-pillar audit for ${owner}/${repo} — Score ${rep.overall}/100 (Grade ${rep.grade}).`);
+      } catch (err) {
+        setAuditStatus(err && err.message ? err.message : "Failed to scan GitHub repository.");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function scanLocalFolder(fileList) {
+      const files = Array.from(fileList || []);
+      if (files.length === 0) return;
+      const firstRel = files[0].webkitRelativePath || files[0].name;
+      const rootName = firstRel.includes("/") ? firstRel.split("/")[0] : "local-repository";
+      setAuditStatus(`Reading ${files.length} files locally from ${rootName} (0 bytes uploaded)...`);
+
+      const relPaths = [];
+      const toRead = [];
+      for (const f of files) {
+        const rawRel = (f.webkitRelativePath || f.name).replace(/\\/g, "/");
+        const rel = rawRel.includes("/") ? rawRel.slice(rawRel.indexOf("/") + 1) : rawRel;
+        if (!rel || AUDIT_SKIP_RE.test(rel)) continue;
+        relPaths.push(rel);
+        if (toRead.length < 220 && f.size <= 262144 && (AUDIT_TEXT_RE.test(rel) || /\.env/i.test(rel))) {
+          toRead.push({ rel, file: f });
+        }
+      }
+
+      const fileContents = {};
+      await Promise.all(
+        toRead.map(async ({ rel, file }) => {
+          try {
+            fileContents[rel] = await file.text();
+          } catch {
+            // ignore binary/unreadable
+          }
+        }),
+      );
+
+      const rep = computeBrowserReport(rootName, relPaths, fileContents, null);
+      renderAuditReport(rep, `Local Folder Scan (100% offline in RAM) · ${relPaths.length} files indexed`);
+      setAuditStatus(`Completed offline audit of "${rootName}" — Score ${rep.overall}/100 (Grade ${rep.grade}).`);
+    }
+
+    function updateSim() {
+      applyPreset("risky");
+    }
+
+    document.getElementById("ghAuditForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      scanGitHubRepo(document.getElementById("ghRepoInput").value);
+    });
+    document.getElementById("repoDirInput").addEventListener("change", (e) => {
+      scanLocalFolder(e.target.files);
+    });
+    document.getElementById("presetDirtyBtn").addEventListener("click", () => applyPreset("risky"));
+    document.getElementById("presetCleanBtn").addEventListener("click", () => applyPreset("clean"));
+    document.getElementById("dlMdBtn").addEventListener("click", () => {
+      if (!latestAudit) return;
+      const md = [
+        `# AuditDeck 5-Pillar Scorecard: ${latestAudit.repoName}`,
+        "",
+        `- **Overall Score:** ${latestAudit.overall} / 100 (Grade ${latestAudit.grade})`,
+        "",
+        "| Pillar | Weight | Score | Open Findings |",
+        "| :--- | ---: | ---: | ---: |",
+        ...latestAudit.pillars.map((p) => `| ${p.label} | ${Math.round(p.weight * 100)}% | ${p.score}/100 | ${p.openCount} |`),
+        "",
+        "## Priority Findings",
+        "",
+        ...latestAudit.findings.map((f) => `- **[${f.severity}] ${f.title}** — ${f.detail} (*${f.remediation}*)`),
+        "",
+      ].join("\n");
+      const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `auditdeck-${latestAudit.repoName.replace(/[^a-zA-Z0-9._-]+/g, "-")}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setAuditStatus("Downloaded Markdown audit summary. Upgrade to AuditDeck Pro ($29) for 3-page handover PDFs.");
     });
     const copyTimers = new WeakMap();
     let lastCopyMsg = "";
