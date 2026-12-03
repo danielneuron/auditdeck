@@ -4,6 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Live Preview](https://img.shields.io/badge/Live%20Scorecard-GitHub%20Pages-175cd3)](https://danielneuron.github.io/auditdeck/)
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-v1.1.0-0f766e)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.danielneuron%2Fauditdeck/versions)
+[![GitHub Marketplace](https://img.shields.io/badge/GitHub%20Marketplace-AuditDeck%20Action-2088FF?logo=githubactions&logoColor=white)](https://github.com/marketplace/actions/auditdeck-codebase-secret-audit)
 [![AuditDeck MCP server on Glama](https://glama.ai/mcp/servers/danielneuron/auditdeck/badges/score.svg)](https://glama.ai/mcp/servers/danielneuron/auditdeck)
 [![Listed on mcpHQ](https://img.shields.io/badge/Listed%20on-mcpHQ-8A2BE2)](https://github.com/mcpHQ/awesome-mcp-servers)
 
