@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import type { AuditFinding, AuditReport, PillarId, PillarScore, RepoMetrics, Severity } from "../types.js";
+import type { AuditFinding, AuditReport, PillarId, PillarScore, RepoMetrics, ScanCoverage, Severity } from "../types.js";
 
 const SKIP_DIRS = new Set([
   ".git",
@@ -115,29 +115,57 @@ const SECRET_RULES: SecretRule[] = [
   },
 ];
 
-function walkRepo(root: string, maxFiles = 6000): string[] {
+interface WalkResult {
+  files: string[];
+  truncated: boolean;
+  unreadableDirs: number;
+}
+
+function normalizeMaxFiles(maxFiles?: number): number {
+  if (typeof maxFiles === "number" && Number.isFinite(maxFiles) && maxFiles >= 1) {
+    return Math.floor(maxFiles);
+  }
+  return 6000;
+}
+
+function validateTargetDir(root: string): void {
+  if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) {
+    throw new Error(`Target directory does not exist: ${root}`);
+  }
+}
+
+function walkRepo(root: string, maxFiles = 6000): WalkResult {
+  const limit = normalizeMaxFiles(maxFiles);
+  validateTargetDir(root);
   const out: string[] = [];
   const stack: string[] = [root];
-  while (stack.length > 0 && out.length < maxFiles) {
+  let truncated = false;
+  let unreadableDirs = 0;
+
+  while (stack.length > 0 && !truncated) {
     const dir = stack.pop()!;
     let entries: fs.Dirent[];
     try {
       entries = fs.readdirSync(dir, { withFileTypes: true });
     } catch {
+      unreadableDirs += 1;
       continue;
     }
     for (const entry of entries) {
-      if (out.length >= maxFiles) break;
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) {
         if (SKIP_DIRS.has(entry.name)) continue;
         stack.push(full);
       } else if (entry.isFile()) {
+        if (out.length >= limit) {
+          truncated = true;
+          break;
+        }
         out.push(full);
       }
     }
   }
-  return out;
+  return { files: out, truncated, unreadableDirs };
 }
 
 function safeGit(cwd: string, args: string[]): string | null {
@@ -191,13 +219,12 @@ function rankSeverity(sev: Severity): number {
   }
 }
 
-export function scanSecretsInRepo(targetDir: string): AuditFinding[] {
-  const abs = path.resolve(targetDir);
-  const files = walkRepo(abs);
+function scanSecretsForWalk(abs: string, walk: WalkResult, maxFiles: number): { findings: AuditFinding[]; coverage: ScanCoverage } {
   const findings: AuditFinding[] = [];
   const seenKey = new Set<string>();
+  let unreadableFiles = 0;
 
-  for (const full of files) {
+  for (const full of walk.files) {
     const rel = path.relative(abs, full).replace(/\\/g, "/");
     const base = path.basename(full);
     const ext = path.extname(full).toLowerCase();
@@ -227,6 +254,7 @@ export function scanSecretsInRepo(targetDir: string): AuditFinding[] {
     try {
       stat = fs.statSync(full);
     } catch {
+      unreadableFiles += 1;
       continue;
     }
     if (stat.size > 512 * 1024) continue;
@@ -235,6 +263,7 @@ export function scanSecretsInRepo(targetDir: string): AuditFinding[] {
     try {
       content = fs.readFileSync(full, "utf8");
     } catch {
+      unreadableFiles += 1;
       continue;
     }
     if (content.includes("\u0000")) continue;
@@ -269,16 +298,40 @@ export function scanSecretsInRepo(targetDir: string): AuditFinding[] {
       }
     }
   }
-  return findings;
+
+  const coverage: ScanCoverage = {
+    complete: !walk.truncated && walk.unreadableDirs === 0 && unreadableFiles === 0,
+    filesVisited: walk.files.length,
+    maxFiles,
+    truncated: walk.truncated,
+    unreadableDirs: walk.unreadableDirs,
+    unreadableFiles,
+  };
+  return { findings, coverage };
 }
 
-export function auditRepository(targetDir: string, options?: { repoName?: string }): AuditReport {
+export function scanSecretsDetailed(
+  targetDir: string,
+  options?: { maxFiles?: number },
+): { findings: AuditFinding[]; coverage: ScanCoverage } {
   const abs = path.resolve(targetDir);
-  if (!fs.existsSync(abs) || !fs.statSync(abs).isDirectory()) {
-    throw new Error(`Target directory does not exist: ${abs}`);
-  }
+  const limit = normalizeMaxFiles(options?.maxFiles);
+  const walk = walkRepo(abs, limit);
+  return scanSecretsForWalk(abs, walk, limit);
+}
 
-  const files = walkRepo(abs);
+export function scanSecretsInRepo(targetDir: string, options?: { maxFiles?: number }): AuditFinding[] {
+  return scanSecretsDetailed(targetDir, options).findings;
+}
+
+export function auditRepository(
+  targetDir: string,
+  options?: { repoName?: string; maxFiles?: number },
+): AuditReport {
+  const abs = path.resolve(targetDir);
+  const limit = normalizeMaxFiles(options?.maxFiles);
+  const walk = walkRepo(abs, limit);
+  const files = walk.files;
   const relFiles = files.map((f) => path.relative(abs, f).replace(/\\/g, "/"));
   const relSet = new Set(relFiles.map((r) => r.toLowerCase()));
 
@@ -313,9 +366,21 @@ export function auditRepository(targetDir: string, options?: { repoName?: string
   const findings: AuditFinding[] = [];
 
   // --- Pillar 1: Security ---
-  const secretFindings = scanSecretsInRepo(abs);
+  const secretResult = scanSecretsForWalk(abs, walk, limit);
+  const secretFindings = secretResult.findings;
+  const coverage = secretResult.coverage;
   findings.push(...secretFindings);
-  if (secretFindings.length === 0) {
+  if (!coverage.complete) {
+    findings.push({
+      id: "SEC-INCOMPLETE-SCAN",
+      pillar: "security",
+      severity: "HIGH",
+      title: "Incomplete repository scan — secret coverage is partial",
+      detail: `Traversal stopped or skipped entries (filesVisited=${coverage.filesVisited}, maxFiles=${coverage.maxFiles}, truncated=${coverage.truncated}, unreadableDirs=${coverage.unreadableDirs}, unreadableFiles=${coverage.unreadableFiles}). Cannot certify zero leaked secrets.`,
+      remediation: "Re-run with a higher maxFiles limit or fix directory permissions so all files are scanned before certifying zero leaked secrets.",
+      effort: "Quick Win (<1h)",
+    });
+  } else if (secretFindings.length === 0) {
     findings.push({
       id: "SEC-NO-LEAKED-SECRETS",
       pillar: "security",
@@ -777,6 +842,7 @@ export function auditRepository(targetDir: string, options?: { repoName?: string
     metrics,
     findings,
     summary,
+    coverage,
   };
 }
 

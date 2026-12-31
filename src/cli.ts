@@ -10,7 +10,7 @@ import {
   getLocalLicenseState,
   validatePolarLicense,
 } from "./license/polar.js";
-import { startMcpStdioServer } from "./mcp/server.js";
+import { startMcpStdioServer, writeExclusiveReportFile } from "./mcp/server.js";
 import { generateAuditPdf } from "./pdf/audit-pdf.js";
 import type { AuditReport } from "./types.js";
 
@@ -46,11 +46,11 @@ function strFlag(flags: Record<string, string | boolean>, k: string): string | u
 
 function printHelp(): void {
   const { proCheckoutUrl, agencyCheckoutUrl } = getPolarConfig();
-  console.log(`AuditDeck v1.1.0 — Local-First Client Codebase Audit & Handover PDF Studio
+  console.log(`AuditDeck v1.2.0 — Local-First Client Codebase Audit & Handover PDF Studio
 
 Usage:
   auditdeck scan [dir] [--json] [--markdown] [--out file] [--demo]
-  auditdeck pdf [dir] --client "<Client Name>" [--agency "<Studio>"] [--email "..."] [--title "..."] [--out report.pdf] [--demo]
+  auditdeck pdf [dir] --client "<Client Name>" [--agency "<Studio>"] [--email "..."] [--title "..."] [--out report.pdf] [--overwrite] [--demo]
   auditdeck export [dir] --format markdown|csv|json [--out file] [--demo]
   auditdeck merge <audit1.json> <audit2.json> [...] [--name "<Portfolio>"] [--out merged.json]
   auditdeck mcp
@@ -66,7 +66,7 @@ Agency Team ($69 one-time, 25 machines + multi-repo M&A dossiers): ${agencyCheck
 async function main(): Promise<void> {
   const { command, positionals, flags } = parseArgv(process.argv.slice(2));
   if (flags.version) {
-    console.log("auditdeck 1.1.0");
+    console.log("auditdeck 1.2.0");
     return;
   }
   if (flags.help || command === "help") {
@@ -137,8 +137,15 @@ async function main(): Promise<void> {
       preparedBy: strFlag(flags, "author"),
       isPro: lic.active,
     });
-    const outPath = path.resolve(strFlag(flags, "out") || `auditdeck-${report.repoName}.pdf`);
-    fs.writeFileSync(outPath, pdf);
+    const repoSlug = report.repoName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "repo";
+    const clientSlug = clientName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "client";
+    const outPath = writeExclusiveReportFile(
+      strFlag(flags, "out"),
+      `auditdeck-${repoSlug}-${clientSlug}`,
+      "pdf",
+      pdf,
+      Boolean(flags.overwrite),
+    );
     console.log(
       `Generated ${outPath} (${pdf.length} bytes) — ${report.repoName} (${report.overallScore}/100 Grade ${report.grade}) [${lic.tier.toUpperCase()}]`,
     );

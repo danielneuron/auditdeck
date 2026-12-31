@@ -14,6 +14,7 @@ import {
   getLocalLicenseState,
   handleMcpRequest,
   mergeAuditReports,
+  scanSecretsDetailed,
   scanSecretsInRepo,
   validatePolarLicense,
 } from "../src/index.js";
@@ -235,5 +236,114 @@ test("MCP JSON-RPC server initializes, lists 4 tools, runs demo audit & generate
       params: { name: "auditdeck_export_report", arguments: { format: "csv", demo: true } },
     });
     assert.equal((csvCall?.result as { isError?: boolean }).isError, true);
+  });
+});
+
+test("truncated scan reports partial coverage, emits SEC-INCOMPLETE-SCAN, and omits PASS secret finding", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "auditdeck-trunc-"));
+  try {
+    for (let i = 1; i <= 6; i += 1) {
+      fs.writeFileSync(path.join(dir, `file-${i}.ts`), `export const n${i} = ${i};\n`, "utf8");
+    }
+    const report = auditRepository(dir, { repoName: "big-repo", maxFiles: 3 });
+    assert.ok(report.coverage);
+    assert.equal(report.coverage.truncated, true);
+    assert.equal(report.coverage.complete, false);
+    assert.equal(report.coverage.filesVisited, 3);
+    assert.equal(report.coverage.maxFiles, 3);
+    assert.ok(report.findings.some((f) => f.id === "SEC-INCOMPLETE-SCAN" && f.severity === "HIGH"));
+    assert.ok(!report.findings.some((f) => f.id === "SEC-NO-LEAKED-SECRETS"));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("scanSecretsDetailed throws on nonexistent directory and MCP auditdeck_scan_secrets returns isError", () => {
+  const missing = path.join(os.tmpdir(), `auditdeck-missing-${Date.now()}-${Math.random().toString(16).slice(2)}`);
+  assert.throws(() => scanSecretsDetailed(missing), /Target directory does not exist/);
+
+  const resp = handleMcpRequest({
+    jsonrpc: "2.0",
+    id: 21,
+    method: "tools/call",
+    params: { name: "auditdeck_scan_secrets", arguments: { path: missing } },
+  });
+  assert.equal((resp?.result as { isError?: boolean }).isError, true);
+});
+
+test("auditdeck_generate_pdf writes unique files when outPath is omitted for two repos sharing the same basename", async () => {
+  await withTempHome((tmpDir) => {
+    const prevCwd = process.cwd();
+    const outDir = path.join(tmpDir, "exports");
+    const repoA = path.join(tmpDir, "acme", "web");
+    const repoB = path.join(tmpDir, "beta", "web");
+    fs.mkdirSync(outDir, { recursive: true });
+    fs.mkdirSync(repoA, { recursive: true });
+    fs.mkdirSync(repoB, { recursive: true });
+    fs.writeFileSync(path.join(repoA, "index.ts"), "export const a = 1;\n", "utf8");
+    fs.writeFileSync(path.join(repoB, "index.ts"), "export const b = 2;\n", "utf8");
+
+    try {
+      process.chdir(outDir);
+      const r1 = handleMcpRequest({
+        jsonrpc: "2.0",
+        id: 31,
+        method: "tools/call",
+        params: { name: "auditdeck_generate_pdf", arguments: { path: repoA, clientName: "Client One" } },
+      });
+      const r2 = handleMcpRequest({
+        jsonrpc: "2.0",
+        id: 32,
+        method: "tools/call",
+        params: { name: "auditdeck_generate_pdf", arguments: { path: repoB, clientName: "Client One" } },
+      });
+      const m1 = JSON.parse((r1?.result as { content: Array<{ text: string }> }).content[0].text) as {
+        path: string;
+        coverage?: { complete: boolean };
+      };
+      const m2 = JSON.parse((r2?.result as { content: Array<{ text: string }> }).content[0].text) as {
+        path: string;
+        coverage?: { complete: boolean };
+      };
+      assert.notEqual(m1.path, m2.path);
+      assert.equal(fs.existsSync(m1.path), true);
+      assert.equal(fs.existsSync(m2.path), true);
+      assert.ok(fs.readFileSync(m1.path).toString("latin1").startsWith("%PDF-1.4"));
+      assert.ok(fs.readFileSync(m2.path).toString("latin1").startsWith("%PDF-1.4"));
+      assert.equal(m1.coverage?.complete, true);
+    } finally {
+      process.chdir(prevCwd);
+    }
+  });
+});
+
+test("auditdeck_generate_pdf rejects explicit outPath collision unless overwrite=true", async () => {
+  await withTempHome((tmpDir) => {
+    const outPdf = path.join(tmpDir, "existing.pdf");
+    fs.writeFileSync(outPdf, "existing-content", "utf8");
+
+    const blocked = handleMcpRequest({
+      jsonrpc: "2.0",
+      id: 41,
+      method: "tools/call",
+      params: {
+        name: "auditdeck_generate_pdf",
+        arguments: { clientName: "Acme Corp", outPath: outPdf, demo: true },
+      },
+    });
+    assert.equal((blocked?.result as { isError?: boolean }).isError, true);
+    assert.equal(fs.readFileSync(outPdf, "utf8"), "existing-content");
+
+    const allowed = handleMcpRequest({
+      jsonrpc: "2.0",
+      id: 42,
+      method: "tools/call",
+      params: {
+        name: "auditdeck_generate_pdf",
+        arguments: { clientName: "Acme Corp", outPath: outPdf, overwrite: true, demo: true },
+      },
+    });
+    assert.equal((allowed?.result as { isError?: boolean }).isError, undefined);
+    assert.ok(fs.readFileSync(outPdf).toString("latin1").startsWith("%PDF-1.4"));
   });
 });

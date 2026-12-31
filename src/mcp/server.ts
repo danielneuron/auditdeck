@@ -1,14 +1,66 @@
 import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline";
-import { auditRepository, buildDemoAuditReport, scanSecretsInRepo } from "../audit/scanner.js";
+import { auditRepository, buildDemoAuditReport, scanSecretsDetailed } from "../audit/scanner.js";
 import { getPolarConfig } from "../config/polar.js";
 import { exportAuditMarkdown, exportFindingsCsv } from "../export/formats.js";
 import { getLocalLicenseState } from "../license/polar.js";
 import { generateAuditPdf } from "../pdf/audit-pdf.js";
 
 const SERVER_NAME = "auditdeck";
-const SERVER_VERSION = "1.1.0";
+const SERVER_VERSION = "1.2.0";
+
+function slugifyPart(input: string, fallback: string): string {
+  const cleaned = input.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return cleaned.slice(0, 48) || fallback;
+}
+
+/**
+ * Writes a report file without silently overwriting prior exports unless overwrite=true.
+ * When targetPath is omitted, claims a unique `${defaultPrefix}-${YYYYMMDD}[-N].${ext}` path exclusively.
+ */
+export function writeExclusiveReportFile(
+  targetPath: string | undefined,
+  defaultPrefix: string,
+  ext: string,
+  content: Buffer | string,
+  overwrite = false,
+): string {
+  const trimmed = targetPath?.trim();
+  if (trimmed) {
+    const resolved = path.resolve(trimmed);
+    if (overwrite) {
+      fs.writeFileSync(resolved, content);
+      return resolved;
+    }
+    try {
+      fs.writeFileSync(resolved, content, { flag: "wx" });
+      return resolved;
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException)?.code === "EEXIST") {
+        throw new Error(
+          `Output file already exists: ${resolved}. Choose a different outPath or set overwrite=true to replace it.`,
+        );
+      }
+      throw err;
+    }
+  }
+
+  const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+  const cleanPrefix = slugifyPart(defaultPrefix, "auditdeck-report");
+  const base = `${cleanPrefix}-${stamp}`;
+  for (let n = 1; n <= 1000; n += 1) {
+    const candidate = path.resolve(n === 1 ? `${base}.${ext}` : `${base}-${n}.${ext}`);
+    try {
+      fs.writeFileSync(candidate, content, { flag: "wx" });
+      return candidate;
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException)?.code === "EEXIST") continue;
+      throw err;
+    }
+  }
+  throw new Error(`Could not allocate a unique output filename for prefix "${cleanPrefix}".`);
+}
 const SERVER_INSTRUCTIONS =
   "AuditDeck is a 100% local-first 5-pillar Git repository auditor and Client Handover PDF report generator. Start with auditdeck_audit_repo (or auditdeck_scan_secrets for a quick credential/dotenv check), then call auditdeck_generate_pdf or auditdeck_export_report to deliver a boardroom-ready client handover PDF or Jira/Linear CSV locally with zero code leaving the machine.";
 
@@ -65,6 +117,7 @@ export const MCP_TOOLS = [
       properties: {
         path: { type: "string", description: "Local repository directory path (defaults to current working directory)." },
         repoName: { type: "string", description: "Optional repository display name." },
+        maxFiles: { type: "number", description: "Optional max file traversal cap (default 6000)." },
         demo: { type: "boolean", description: "Set true to return a realistic sample audit report." },
       },
     },
@@ -85,6 +138,7 @@ export const MCP_TOOLS = [
       type: "object",
       properties: {
         path: { type: "string", description: "Local repository directory path." },
+        maxFiles: { type: "number", description: "Optional max file traversal cap (default 6000)." },
       },
     },
   },
@@ -92,7 +146,7 @@ export const MCP_TOOLS = [
     name: "auditdeck_generate_pdf",
     title: "Generate Client Handover Audit PDF",
     description:
-      "Audit a local repository and generate a boardroom-ready multi-page native PDF 1.4 Client Codebase Audit & Project Handover Report on disk.",
+      "Audit a local repository and generate a boardroom-ready multi-page native PDF 1.4 Client Codebase Audit & Project Handover Report on disk (collision-safe unique filename by default).",
     annotations: {
       title: "Generate Client Audit PDF",
       readOnlyHint: false,
@@ -109,7 +163,9 @@ export const MCP_TOOLS = [
         agencyName: { type: "string", description: "Your agency or studio name." },
         agencyEmail: { type: "string", description: "Optional agency contact email." },
         engagementTitle: { type: "string", description: "Custom report title." },
-        outPath: { type: "string", description: "Output PDF path (defaults to ./auditdeck-<repo>.pdf)." },
+        outPath: { type: "string", description: "Output PDF path (defaults to unique auditdeck-<repo>-<client>-<YYYYMMDD>.pdf)." },
+        overwrite: { type: "boolean", description: "Set true to overwrite an existing file at outPath (default false)." },
+        maxFiles: { type: "number", description: "Optional max file traversal cap (default 6000)." },
         demo: { type: "boolean", description: "Generate PDF from demo audit data." },
       },
     },
@@ -132,6 +188,8 @@ export const MCP_TOOLS = [
         path: { type: "string", description: "Local repository directory path." },
         format: { type: "string", enum: ["markdown", "csv"], description: "Output format (default markdown)." },
         outPath: { type: "string", description: "Optional file path to write output." },
+        overwrite: { type: "boolean", description: "Set true to overwrite an existing file at outPath (default false)." },
+        maxFiles: { type: "number", description: "Optional max file traversal cap (default 6000)." },
         demo: { type: "boolean", description: "Use demo audit data." },
       },
     },
@@ -214,10 +272,12 @@ export function handleMcpRequest(req: JsonRpcRequest): JsonRpcResponse | null {
 
     try {
       if (toolName === "auditdeck_audit_repo") {
+        const maxFiles = typeof args.maxFiles === "number" ? args.maxFiles : undefined;
         const report = args.demo
           ? buildDemoAuditReport()
           : auditRepository(String(args.path || process.cwd()), {
               repoName: typeof args.repoName === "string" ? args.repoName : undefined,
+              maxFiles,
             });
         return {
           jsonrpc: "2.0",
@@ -227,12 +287,18 @@ export function handleMcpRequest(req: JsonRpcRequest): JsonRpcResponse | null {
       }
 
       if (toolName === "auditdeck_scan_secrets") {
-        const findings = scanSecretsInRepo(String(args.path || process.cwd()));
+        const maxFiles = typeof args.maxFiles === "number" ? args.maxFiles : undefined;
+        const { findings, coverage } = scanSecretsDetailed(String(args.path || process.cwd()), { maxFiles });
         return {
           jsonrpc: "2.0",
           id,
           result: {
-            content: [{ type: "text", text: JSON.stringify({ count: findings.length, findings }, null, 2) }],
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify({ count: findings.length, complete: coverage.complete, coverage, findings }, null, 2),
+              },
+            ],
           },
         };
       }
@@ -246,9 +312,10 @@ export function handleMcpRequest(req: JsonRpcRequest): JsonRpcResponse | null {
             result: { isError: true, content: [{ type: "text", text: "Missing required argument: clientName" }] },
           };
         }
+        const maxFiles = typeof args.maxFiles === "number" ? args.maxFiles : undefined;
         const report = args.demo
           ? buildDemoAuditReport()
-          : auditRepository(String(args.path || process.cwd()));
+          : auditRepository(String(args.path || process.cwd()), { maxFiles });
         const pdf = generateAuditPdf({
           report,
           agencyName: String(args.agencyName || "Independent Engineering Advisory"),
@@ -257,12 +324,16 @@ export function handleMcpRequest(req: JsonRpcRequest): JsonRpcResponse | null {
           engagementTitle: typeof args.engagementTitle === "string" ? args.engagementTitle : undefined,
           isPro: lic.active,
         });
-        const outPath = path.resolve(
-          typeof args.outPath === "string" && args.outPath.trim()
-            ? args.outPath.trim()
-            : `auditdeck-${report.repoName}.pdf`,
+        const repoSlug = slugifyPart(report.repoName, "repo");
+        const clientSlug = slugifyPart(clientName, "client");
+        const explicitOut = typeof args.outPath === "string" && args.outPath.trim() ? args.outPath.trim() : undefined;
+        const outPath = writeExclusiveReportFile(
+          explicitOut,
+          `auditdeck-${repoSlug}-${clientSlug}`,
+          "pdf",
+          pdf,
+          Boolean(args.overwrite),
         );
-        fs.writeFileSync(outPath, pdf);
         return {
           jsonrpc: "2.0",
           id,
@@ -277,6 +348,7 @@ export function handleMcpRequest(req: JsonRpcRequest): JsonRpcResponse | null {
                     repoName: report.repoName,
                     overallScore: report.overallScore,
                     grade: report.grade,
+                    ...(report.coverage ? { coverage: report.coverage } : {}),
                     tier: lic.tier,
                     whiteLabel: lic.active,
                     ...(lic.active
@@ -312,13 +384,20 @@ export function handleMcpRequest(req: JsonRpcRequest): JsonRpcResponse | null {
             },
           };
         }
+        const maxFiles = typeof args.maxFiles === "number" ? args.maxFiles : undefined;
         const report = args.demo
           ? buildDemoAuditReport()
-          : auditRepository(String(args.path || process.cwd()));
+          : auditRepository(String(args.path || process.cwd()), { maxFiles });
         const output = format === "csv" ? exportFindingsCsv(report) : exportAuditMarkdown(report);
         if (typeof args.outPath === "string" && args.outPath.trim()) {
-          const outPath = path.resolve(args.outPath.trim());
-          fs.writeFileSync(outPath, output, "utf8");
+          const ext = format === "csv" ? "csv" : "md";
+          const outPath = writeExclusiveReportFile(
+            args.outPath.trim(),
+            `auditdeck-${slugifyPart(report.repoName, "repo")}`,
+            ext,
+            output,
+            Boolean(args.overwrite),
+          );
           return {
             jsonrpc: "2.0",
             id,

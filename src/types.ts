@@ -54,6 +54,15 @@ export interface RepoMetrics {
   };
 }
 
+export interface ScanCoverage {
+  complete: boolean;
+  filesVisited: number;
+  maxFiles: number;
+  truncated: boolean;
+  unreadableDirs: number;
+  unreadableFiles: number;
+}
+
 export interface AuditReport {
   schemaVersion: "1.0";
   generatedAt: string;
@@ -72,6 +81,7 @@ export interface AuditReport {
     low: number;
     passed: number;
   };
+  coverage?: ScanCoverage;
   includedRepos?: string[];
 }
 

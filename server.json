@@ -8,11 +8,11 @@
     "url": "https://github.com/danielneuron/auditdeck",
     "source": "github"
   },
-  "version": "1.0.0",
+  "version": "1.2.0",
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/danielneuron/auditdeck:1.0.0",
+      "identifier": "ghcr.io/danielneuron/auditdeck:1.2.0",
       "transport": {
         "type": "stdio"
       }
